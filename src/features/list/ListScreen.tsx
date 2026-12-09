@@ -14,7 +14,9 @@ import { ItemEditor } from './ItemEditor';
 import { ListHeader } from './ListHeader';
 import { NewListSheet } from './NewListSheet';
 import { useItemActions } from './useItemActions';
-import { useListItems } from './useListData';
+import { useListItems, useMembers } from './useListData';
+import { useSyncState } from '../../store/sync';
+import { he } from '../../strings/he';
 import styles from './ListScreen.module.css';
 
 // Drag-and-drop is only needed on this sheet, so its library loads on first use.
@@ -26,14 +28,24 @@ interface ListScreenProps {
   lists: readonly ShoppingList[];
   activeList: ShoppingList;
   settings: Settings;
+  /** Synced with a household: the family button and the sync status are shown. */
+  synced?: boolean;
 }
 
-export function ListScreen({ lists, activeList, settings }: ListScreenProps) {
+export function ListScreen({ lists, activeList, settings, synced = false }: ListScreenProps) {
   const items = useListItems(activeList.id);
   const actions = useItemActions();
   const openSheet = useUi((s) => s.openSheet);
   const orderSheetOpen = useUi((s) => s.sheet.kind === 'departmentOrder');
-  const members = useMemo(() => new Map([[settings.me.id, settings.me]]), [settings.me]);
+  const household = useMembers();
+  const members = useMemo(
+    () =>
+      new Map([[settings.me.id, settings.me], ...(household ?? []).map((m) => [m.id, m] as const)]),
+    [settings.me, household],
+  );
+  const syncStatus = useSyncState((s) => s.status);
+  const pending = useSyncState((s) => s.pending);
+  const syncNote = synced && syncStatus === 'offline' ? he.syncOffline(pending) : undefined;
   const groups = useMemo(
     () => (items ? groupByDepartment(items, settings.departmentOrder) : []),
     [items, settings.departmentOrder],
@@ -60,6 +72,8 @@ export function ListScreen({ lists, activeList, settings }: ListScreenProps) {
             leftToBuy={leftToBuy}
             totalItems={items?.length ?? 0}
             members={[...members.values()]}
+            {...(synced ? { onOpenFamily: () => openSheet({ kind: 'family' }) } : {})}
+            syncNote={syncNote}
           />
         }
       >

@@ -5,6 +5,7 @@ import {
 } from '../departments/departments';
 import type { Member } from '../types';
 import { db } from './db';
+import { enqueue } from './outbox';
 
 /** Every setting with its type and default. Add new settings here. */
 export interface Settings {
@@ -12,6 +13,10 @@ export interface Settings {
   collapsedDepartments: DepartmentId[];
   activeListId: string | null;
   me: Member;
+  /** The household this device syncs with; `null` while local-only. */
+  householdId: string | null;
+  /** Server `updated_at` of the newest row pulled, per table (the catch-up cursor). */
+  syncCursors: Partial<Record<'items' | 'lists' | 'product_memory' | 'profiles', string>>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -19,7 +24,17 @@ export const DEFAULT_SETTINGS: Settings = {
   collapsedDepartments: [],
   activeListId: null,
   me: { id: 'me', name: 'אני', ink: 'var(--ink-blue)' },
+  householdId: null,
+  syncCursors: {},
 };
+
+/** The family's department order is shared through the household. */
+export async function saveDepartmentOrder(order: DepartmentId[]): Promise<void> {
+  await db.transaction('rw', db.settings, db.outbox, async () => {
+    await setSetting('departmentOrder', order);
+    await enqueue({ kind: 'setDepartmentOrder', order });
+  });
+}
 
 export async function getSetting<K extends keyof Settings>(key: K): Promise<Settings[K]> {
   const row = await db.settings.get(key);

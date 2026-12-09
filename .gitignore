@@ -15,3 +15,6 @@ android/app/build
 android/.gradle
 *.keystore
 *.jks
+
+dist-sync
+test-results-sync

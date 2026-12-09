@@ -1,0 +1,196 @@
+import { describe, expect, it } from 'vitest';
+import { createUser, isLocalStackUp, type TestUser } from './helpers';
+
+const up = await isLocalStackUp();
+
+/** Unwraps a Supabase response or fails the test with its error. */
+function ok<T>(result: { data: T; error: unknown }): T {
+  if (result.error) throw new Error(JSON.stringify(result.error));
+  return result.data;
+}
+
+/** Like ok, for a select whose rows the test reads. */
+function rows<T>(result: { data: T[] | null; error: unknown }): T[] {
+  return ok(result) ?? [];
+}
+
+async function household(owner: TestUser, member?: TestUser) {
+  const id = ok(await owner.client.rpc('create_household', { household_name: 'בית בדיקה' }));
+  if (member) {
+    const code = ok(await owner.client.rpc('create_invite'));
+    ok(await member.client.rpc('join_household', { invite_code: code }));
+  }
+  return id as string;
+}
+
+async function addList(user: TestUser, householdId: string, name = 'רשימה ראשית') {
+  const id = crypto.randomUUID();
+  ok(
+    await user.client
+      .from('lists')
+      .insert({ id, household_id: householdId, name, is_default: true }),
+  );
+  return id;
+}
+
+async function addItem(user: TestUser, householdId: string, listId: string, name = 'חלב') {
+  const id = crypto.randomUUID();
+  ok(
+    await user.client.from('items').insert({
+      id,
+      household_id: householdId,
+      list_id: listId,
+      name,
+      quantity: 1,
+      unit: 'unit',
+      department: 'dairy',
+    }),
+  );
+  return id;
+}
+
+describe.skipIf(!up)('database rules (local Supabase)', () => {
+  it('members of one household share lists and items', async () => {
+    const mom = await createUser('mom', 'purple');
+    const kid = await createUser('kid', 'green');
+    const home = await household(mom, kid);
+    const list = await addList(mom, home);
+    const item = await addItem(mom, home, list);
+
+    const seen = ok(await kid.client.from('items').select('id, name, added_by'));
+    expect(seen).toEqual([{ id: item, name: 'חלב', added_by: mom.id }]);
+    const members = ok(await kid.client.from('profiles').select('display_name, ink_color'));
+    expect(members).toHaveLength(2);
+  });
+
+  it('another household sees nothing and cannot write in', async () => {
+    const mom = await createUser('mom');
+    const stranger = await createUser('stranger');
+    const home = await household(mom);
+    const list = await addList(mom, home);
+    const item = await addItem(mom, home, list);
+    await household(stranger);
+
+    expect(ok(await stranger.client.from('items').select('id'))).toEqual([]);
+    expect(ok(await stranger.client.from('lists').select('id'))).toEqual([]);
+    expect(ok(await stranger.client.from('profiles').select('id'))).toHaveLength(1);
+
+    const insert = await stranger.client.from('items').insert({
+      id: crypto.randomUUID(),
+      household_id: home,
+      list_id: list,
+      name: 'פלישה',
+      quantity: 1,
+      unit: 'unit',
+      department: 'other',
+    });
+    expect(insert.error?.code).toBe('42501');
+
+    const update = await stranger.client
+      .from('items')
+      .update({ name: 'שונה' })
+      .eq('id', item)
+      .select();
+    expect(update.data).toEqual([]);
+    const delta = await stranger.client.rpc('increment_qty', {
+      op_id: crypto.randomUUID(),
+      item_id: item,
+      delta: 5,
+    });
+    expect(delta.data).toBeNull();
+    const [row] = rows(await mom.client.from('items').select('name, quantity').eq('id', item));
+    expect(row).toEqual({ name: 'חלב', quantity: 1 });
+  });
+
+  it('nobody can move themselves into a household without a code', async () => {
+    const mom = await createUser('mom');
+    const intruder = await createUser('intruder');
+    const home = await household(mom);
+    const direct = await intruder.client
+      .from('profiles')
+      .update({ household_id: home })
+      .eq('id', intruder.id)
+      .select();
+    expect(direct.error ?? direct.data).toBeTruthy();
+    expect(ok(await intruder.client.from('items').select('id'))).toEqual([]);
+
+    const wrong = await intruder.client.rpc('join_household', { invite_code: 'ZZZZZZ' });
+    expect(wrong.error).toBeTruthy();
+  });
+
+  it('a household is left by RPC, after which its data is out of reach', async () => {
+    const mom = await createUser('mom');
+    const kid = await createUser('kid');
+    const home = await household(mom, kid);
+    await addItem(mom, home, await addList(mom, home));
+    ok(await kid.client.rpc('leave_household'));
+    expect(ok(await kid.client.from('items').select('id'))).toEqual([]);
+  });
+
+  it('invite codes look right and are reused while fresh', async () => {
+    const mom = await createUser('mom');
+    await household(mom);
+    const first = ok(await mom.client.rpc('create_invite'));
+    const second = ok(await mom.client.rpc('create_invite'));
+    expect(first).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+    expect(second).toBe(first);
+  });
+
+  it('increment_qty counts every operation once, even when retried', async () => {
+    const mom = await createUser('mom');
+    const dad = await createUser('dad');
+    const home = await household(mom, dad);
+    const item = await addItem(mom, home, await addList(mom, home));
+    const op = crypto.randomUUID();
+    await Promise.all([
+      mom.client.rpc('increment_qty', { op_id: op, item_id: item, delta: 2 }),
+      dad.client.rpc('increment_qty', { op_id: crypto.randomUUID(), item_id: item, delta: 3 }),
+    ]);
+    // The same op again (a retry after a lost response) changes nothing.
+    ok(await mom.client.rpc('increment_qty', { op_id: op, item_id: item, delta: 2 }));
+    const [row] = rows(await dad.client.from('items').select('quantity').eq('id', item));
+    expect(row).toEqual({ quantity: 6 });
+  });
+
+  it('the server owns updated_at, authorship and household of a row', async () => {
+    const mom = await createUser('mom');
+    const dad = await createUser('dad');
+    const home = await household(mom, dad);
+    const other = await household(await createUser('other'));
+    const item = await addItem(mom, home, await addList(mom, home));
+    const [before] = rows(await mom.client.from('items').select('updated_at').eq('id', item));
+
+    ok(
+      await dad.client
+        .from('items')
+        .update({ status: 'bought', added_by: dad.id, updated_at: '2000-01-01T00:00:00Z' })
+        .eq('id', item),
+    );
+    // Moving to another household is silently ignored by the guard trigger.
+    await dad.client.from('items').update({ household_id: other }).eq('id', item);
+
+    const [after] = rows(
+      await mom.client
+        .from('items')
+        .select('household_id, status, added_by, updated_by, updated_at')
+        .eq('id', item),
+    );
+    expect(after).toMatchObject({
+      household_id: home,
+      status: 'bought',
+      added_by: mom.id,
+      updated_by: dad.id,
+    });
+    expect(Date.parse(after?.updated_at ?? '')).toBeGreaterThan(
+      Date.parse(before?.updated_at ?? ''),
+    );
+  });
+
+  it('anonymous requests see nothing', async () => {
+    const { createClient } = await import('@supabase/supabase-js');
+    const { LOCAL_URL, LOCAL_ANON_KEY } = await import('./helpers');
+    const anon = createClient(LOCAL_URL, LOCAL_ANON_KEY, { auth: { persistSession: false } });
+    expect((await anon.from('items').select('id')).data ?? []).toEqual([]);
+    expect((await anon.rpc('create_invite')).error).toBeTruthy();
+  });
+});

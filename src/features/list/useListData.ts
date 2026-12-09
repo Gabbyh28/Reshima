@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../lib/db/db';
 import { completeDepartmentOrder, DEFAULT_SETTINGS, type Settings } from '../../lib/db/settings';
+import type { Member } from '../../lib/types';
 
 /** All settings merged over their defaults; `undefined` while loading. */
 export function useSettings(): Settings | undefined {
@@ -21,4 +22,9 @@ export function useListItems(listId: string | undefined) {
     () => (listId ? db.items.where('listId').equals(listId).toArray() : []),
     [listId],
   );
+}
+
+/** The household's members (names and inks), as last synced. */
+export function useMembers(): Member[] | undefined {
+  return useLiveQuery(() => db.members.toArray(), []);
 }

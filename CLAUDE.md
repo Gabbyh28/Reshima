@@ -28,7 +28,7 @@ React 19 + TypeScript (strict) + Vite · CSS Modules + משתני CSS · Zustand
 ## מבנה הפרויקט
 ```
 src/
-  app/              App shell: bootstraps the database, loading and error states
+  app/              App (local-only NoteApp, or lazy-loaded Supabase services + AccountGate), NoteApp
   components/       presentational, reusable
     paper/          PaperSheet, Tape
     list/           ItemRow (gestures, animations), DepartmentSection, PenStrike, QuantityInput, UnitPicker
@@ -36,6 +36,8 @@ src/
   features/         screens + their hooks
     list/           ListScreen, ListHeader (tabs), Composer (live parse preview), ItemEditor,
                     DepartmentOrderSheet (lazy), NewListSheet, EmptyNote, useListData, useItemActions
+    account/        useAccount (signedOut → profile → household → ready), useSync (engine + realtime + presence),
+                    AccountGate, SignInScreen, ProfileScreen (name + InkPicker), HouseholdScreen, FamilySheet
     add/            ConfirmItemsSheet ("מה הבנתי", shared by typing and voice), VoiceInput (mic + listening
                     sheet), useVoiceCapture
   hooks/            generic hooks (useItemGestures)
@@ -43,18 +45,23 @@ src/
     text/           normalizeName / cleanName
     departments/    ids and default order, dictionary, classifyProduct
     list/           grouping, quantity steps and parsing, formatting
-    db/             Dexie schema + repositories (items, lists, settings): the ONLY code that touches IndexedDB
-    platform/       web/native adapters: haptics, speech/ (SpeechRecognizer + Web Speech impl); wakeLock later
+    db/             Dexie schema + repositories (items, lists, settings) + outbox: the ONLY code that touches IndexedDB
+    platform/       web/native adapters: haptics, speech/, invite (?join= link), share; wakeLock later
     ai/             refine.ts: the AI second opinion (Edge Function call, zod validation, timeout, local fallback)
     parser/         Hebrew free-text parser (see below)
-    sync/, supabase/ (stage 5)
-  store/ui.ts       Zustand: transient UI state only (open sheet, snackbar)
+    sync/           backend-agnostic: rows (zod + mappers), push, merge, pull, adopt, SyncEngine; Remote interface
+    supabase/       the only supabase-js code: config (no supabase-js), client, remote, realtime, account,
+                    services; database.types.ts is generated (npm run db:types)
+  store/            Zustand: ui.ts (open sheet, snackbar), sync.ts (status, pending, online)
   strings/he.ts     all user-facing strings
   styles/           tokens.css, fonts.css, global.css (incl. shared .btn classes)
-  test/             vitest setup (fake-indexeddb, <dialog> polyfill), resetDb, FakeRecognition
-tests/e2e/          Playwright
+  test/             vitest setup (fake-indexeddb, <dialog> polyfill), resetDb, FakeRecognition, FakeServer
+tests/e2e/          Playwright, local-only mode
+tests/e2e-sync/     Playwright, two phones against the local Supabase (magic links read from Mailpit)
 supabase/functions/ parse-items/ (Deno entry, deno.json import map), _shared/ (pure cores + their Vitest tests,
-                    type-checked by tsconfig.edge.json); migrations from stage 5
+                    type-checked by tsconfig.edge.json)
+supabase/migrations/ schema, RLS, RPCs, triggers, realtime publication
+supabase/tests/     RLS/RPC tests against the local stack (npm run test:db; skipped when it is down)
 android/            (stage 8) created by Capacitor
 ```
 
@@ -75,6 +82,8 @@ android/            (stage 8) created by Capacitor
 - **נתונים:** הקומפוננטות קוראות דרך `useLiveQuery` (ב-`features/*/use*.ts`) וכותבות רק דרך repositories ב-`lib/db`. ה-UI מתעדכן לבד אחרי כל כתיבה.
 - **הגדרות:** טבלת key/value אחת. כל מפתח, הטיפוס שלו וברירת המחדל מוגדרים ב-`Settings` / `DEFAULT_SETTINGS` (`lib/db/settings.ts`).
 - **אנימציה רק על שינוי:** שורה מזהה שינוי סטטוס בעזרת state של "הסטטוס הקודם", לא ב-ref, כדי לא לשבור את כללי ה-lint של react-hooks. מכיוון שסידור מחדש מזיז אלמנטים ב-DOM ומפעיל מחדש אנימציות CSS, אנימציה חד-פעמית נכבית ב-`onAnimationEnd`.
+- **סנכרון:** Dexie הוא מקור האמת. כל כתיבה ב-`lib/db` מוסיפה פעולה ל-`outbox` באותה טרנזקציה (רק כשיש בית). כמות משתנה תמיד כ-delta (`addToQuantity` ← `increment_qty`), לא כערך מוחלט. שורות מהשרת עוברות `mergeRows`, ששומר על שינויים מקומיים שעוד לא נדחפו. טבלה או עמודה חדשה: migration, אחר כך `npm run db:types`, ואז schema ב-`sync/rows.ts`.
+- **השרת לא סומך על הלקוח:** `updated_at`, `added_by` ו-`household_id` נקבעים בטריגרים. בית, הזמנה והצטרפות רק דרך RPC.
 - **בדיקות:** `resetDb()` ב-`beforeEach`. Testing Library מנרמל רווחים (גם nbsp), ולכן מחפשים טקסט עם רווח רגיל.
 
 ## פקודות
@@ -91,8 +100,12 @@ npm run test:watch
 npm run e2e          # Playwright: build + preview + smoke tests (mobile & desktop)
 node scripts/generate-icons.mjs   # re-render PWA PNG icons from public/icon.svg
 npx deno check supabase/functions/parse-items/index.ts   # type-check the Deno entry (optional)
-# Stage 5 onwards:
-npx supabase start | npx supabase db reset | npx supabase functions serve
+# Supabase (needs Docker; if the daemon is not running: `dockerd &`):
+npx supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime   # API :54321, Mailpit :54324
+npx supabase db reset   # re-apply migrations
+npm run test:db         # RLS/RPC tests against the local stack
+npm run e2e:sync        # two-phone sync e2e against the local stack
+npm run db:types        # regenerate src/lib/supabase/database.types.ts after a migration
 # Stage 8 onwards:
 npm run build && npx cap sync android && npx cap open android
 ```

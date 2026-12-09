@@ -4,6 +4,7 @@ import { isValidQuantity, roundQuantity, stepQuantity } from '../list/quantity';
 import { cleanName, normalizeName } from '../text/normalize';
 import type { Item, ItemStatus, ProductMemory, UnitId } from '../types';
 import { db } from './db';
+import { enqueue, type ItemPatch } from './outbox';
 
 export interface NewItemInput {
   listId: string;
@@ -35,7 +36,7 @@ export async function addItem(input: NewItemInput): Promise<Item> {
   if (!name) throw new InvalidItemError('empty name');
   if (!isValidQuantity(input.quantity)) throw new InvalidItemError('invalid quantity');
 
-  return db.transaction('rw', db.items, db.productMemory, async () => {
+  return db.transaction('rw', db.items, db.productMemory, db.outbox, async () => {
     const now = Date.now();
     const item: Item = {
       id: crypto.randomUUID(),
@@ -50,20 +51,34 @@ export async function addItem(input: NewItemInput): Promise<Item> {
       updatedAt: now,
     };
     await db.items.add(item);
+    await enqueue({ kind: 'insertItem', item });
     await touchMemory(name, { unit: item.unit }, now);
     return item;
   });
 }
 
-async function update(id: string, patch: Partial<Omit<Item, 'id' | 'createdAt'>>): Promise<void> {
-  await db.items.update(id, { ...patch, updatedAt: Date.now() });
+/** Writes a local patch and queues the same fields for the server. */
+async function update(id: string, patch: ItemPatch): Promise<void> {
+  await db.transaction('rw', db.items, db.outbox, async () => {
+    const changed = await db.items.update(id, { ...patch, updatedAt: Date.now() });
+    if (changed) await enqueue({ kind: 'patchItem', id, fields: patch });
+  });
+}
+
+/** Changes the quantity by a relative amount, queued as a delta (see `increment_qty`). */
+async function addToQuantity(item: Item, next: number): Promise<void> {
+  const quantity = roundQuantity(next);
+  const delta = roundQuantity(quantity - item.quantity);
+  if (delta === 0) return;
+  await db.items.update(item.id, { quantity, updatedAt: Date.now() });
+  await enqueue({ kind: 'deltaItem', id: item.id, delta });
 }
 
 export async function changeQuantity(id: string, direction: 1 | -1): Promise<void> {
-  await db.transaction('rw', db.items, async () => {
+  await db.transaction('rw', db.items, db.outbox, async () => {
     const item = await db.items.get(id);
     if (!item) return;
-    await update(id, { quantity: stepQuantity(item.quantity, item.unit, direction) });
+    await addToQuantity(item, stepQuantity(item.quantity, item.unit, direction));
   });
 }
 
@@ -74,10 +89,11 @@ export async function setQuantity(id: string, quantity: number, unit: UnitId): P
 
 /** Adds to an existing item's quantity (used when merging a duplicate). */
 export async function increaseQuantity(id: string, amount: number): Promise<void> {
-  await db.transaction('rw', db.items, async () => {
+  await db.transaction('rw', db.items, db.outbox, async () => {
     const item = await db.items.get(id);
     if (!item) return;
-    await update(id, { quantity: roundQuantity(item.quantity + amount), status: 'toBuy' });
+    await addToQuantity(item, item.quantity + amount);
+    if (item.status !== 'toBuy') await update(id, { status: 'toBuy' });
   });
 }
 
@@ -87,7 +103,7 @@ export async function setStatus(id: string, status: ItemStatus): Promise<void> {
 
 /** Tap: to-buy ⇄ bought. A missing item that gets tapped counts as bought after all. */
 export async function toggleBought(id: string): Promise<ItemStatus | undefined> {
-  return db.transaction('rw', db.items, async () => {
+  return db.transaction('rw', db.items, db.outbox, async () => {
     const item = await db.items.get(id);
     if (!item) return undefined;
     const status: ItemStatus = item.status === 'bought' ? 'toBuy' : 'bought';
@@ -98,7 +114,7 @@ export async function toggleBought(id: string): Promise<ItemStatus | undefined> 
 
 /** Swipe or long press: to-buy ⇄ missing. */
 export async function toggleMissing(id: string): Promise<ItemStatus | undefined> {
-  return db.transaction('rw', db.items, async () => {
+  return db.transaction('rw', db.items, db.outbox, async () => {
     const item = await db.items.get(id);
     if (!item) return undefined;
     const status: ItemStatus = item.status === 'missing' ? 'toBuy' : 'missing';
@@ -115,7 +131,7 @@ export async function renameItem(id: string, name: string): Promise<void> {
 
 /** Moves an item to another department and remembers the choice for next time. */
 export async function setDepartment(id: string, department: DepartmentId): Promise<void> {
-  await db.transaction('rw', db.items, db.productMemory, async () => {
+  await db.transaction('rw', db.items, db.productMemory, db.outbox, async () => {
     const item = await db.items.get(id);
     if (!item) return;
     await update(id, { department });
@@ -125,15 +141,22 @@ export async function setDepartment(id: string, department: DepartmentId): Promi
 
 /** Deletes an item and returns it, so the caller can offer "undo". */
 export async function deleteItem(id: string): Promise<Item | undefined> {
-  return db.transaction('rw', db.items, async () => {
+  return db.transaction('rw', db.items, db.outbox, async () => {
     const item = await db.items.get(id);
-    if (item) await db.items.delete(id);
+    if (item) {
+      await db.items.delete(id);
+      await enqueue({ kind: 'deleteItem', id });
+    }
     return item;
   });
 }
 
 export async function restoreItem(item: Item): Promise<void> {
-  await db.items.put({ ...item, updatedAt: Date.now() });
+  await db.transaction('rw', db.items, db.outbox, async () => {
+    const restored = { ...item, updatedAt: Date.now() };
+    await db.items.put(restored);
+    await enqueue({ kind: 'restoreItem', item: restored });
+  });
 }
 
 async function touchMemory(
@@ -144,13 +167,15 @@ async function touchMemory(
 ): Promise<void> {
   const key = normalizeName(name);
   const existing = await db.productMemory.get(key);
-  await db.productMemory.put({
+  const memory: ProductMemory = {
     ...existing,
     key,
     ...patch,
     timesAdded: (existing?.timesAdded ?? 0) + (countAsAdded ? 1 : 0),
     lastAddedAt: countAsAdded ? now : (existing?.lastAddedAt ?? now),
-  });
+  };
+  await db.productMemory.put(memory);
+  await enqueue({ kind: 'upsertMemory', memory });
 }
 
 export interface ItemDetails {
@@ -167,7 +192,7 @@ export async function updateItemDetails(id: string, details: ItemDetails): Promi
   if (!name) throw new InvalidItemError('empty name');
   if (!isValidQuantity(details.quantity)) throw new InvalidItemError('invalid quantity');
 
-  await db.transaction('rw', db.items, db.productMemory, async () => {
+  await db.transaction('rw', db.items, db.productMemory, db.outbox, async () => {
     const item = await db.items.get(id);
     if (!item) return;
     await update(id, { ...details, name, quantity: roundQuantity(details.quantity) });
@@ -206,7 +231,7 @@ export async function addItemsBatch(
   drafts: readonly BatchDraft[],
 ): Promise<BatchResult> {
   const valid = drafts.filter((d) => cleanName(d.name) && isValidQuantity(d.quantity));
-  return db.transaction('rw', db.items, db.productMemory, async () => {
+  return db.transaction('rw', db.items, db.productMemory, db.outbox, async () => {
     const result: BatchResult = { added: 0, merged: 0, departments: [] };
     for (const draft of valid) {
       const existing = await findDuplicate(listId, draft.name);

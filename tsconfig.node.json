@@ -16,5 +16,13 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "tests/e2e"]
+  "include": [
+    "vite.config.ts",
+    "vitest.db.config.ts",
+    "playwright.config.ts",
+    "playwright.sync.config.ts",
+    "tests/e2e",
+    "tests/e2e-sync",
+    "supabase/tests"
+  ]
 }

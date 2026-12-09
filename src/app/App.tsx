@@ -1,39 +1,33 @@
 import { useEffect, useState } from 'react';
-import { ListScreen } from '../features/list/ListScreen';
-import { useLists, useSettings } from '../features/list/useListData';
-import { ensureDefaultLists } from '../lib/db/lists';
-import { he } from '../strings/he';
-import styles from './App.module.css';
+import { AccountGate } from '../features/account/AccountGate';
+import { takeJoinCodeFromUrl } from '../lib/platform/invite';
+import { supabaseConfig } from '../lib/supabase/config';
+import type { Services } from '../lib/supabase/services';
+import { Loading, NoteApp } from './NoteApp';
 
-export function App() {
-  const [error, setError] = useState(false);
-  const settings = useSettings();
-  const lists = useLists();
+interface AppProps {
+  /** For tests. By default: Supabase when `.env` configures it, otherwise local-only. */
+  services?: Services | null;
+}
+
+/** supabase-js is a large chunk: it loads only when the backend is configured. */
+async function loadServices(): Promise<Services | null> {
+  const { createServices } = await import('../lib/supabase/services');
+  return createServices();
+}
+
+export function App({ services: injected }: AppProps) {
+  const [synced] = useState(() => {
+    takeJoinCodeFromUrl();
+    return injected !== undefined ? injected !== null : supabaseConfig() !== undefined;
+  });
+  const [services, setServices] = useState<Services | null | undefined>(injected ?? undefined);
 
   useEffect(() => {
-    ensureDefaultLists().catch(() => setError(true));
-  }, []);
+    if (!synced || services) return;
+    void loadServices().then(setServices);
+  }, [synced, services]);
 
-  if (error) {
-    return (
-      <p className={styles.status} role="alert">
-        {he.errorGeneric}
-      </p>
-    );
-  }
-
-  const activeList =
-    lists?.find((list) => list.id === settings?.activeListId) ??
-    lists?.find((list) => list.isDefault) ??
-    lists?.[0];
-
-  if (!settings || !lists || !activeList) {
-    return (
-      <p className={styles.status} role="status">
-        {he.loading}
-      </p>
-    );
-  }
-
-  return <ListScreen lists={lists} activeList={activeList} settings={settings} />;
+  if (!synced) return <NoteApp />;
+  return services ? <AccountGate services={services} /> : <Loading />;
 }

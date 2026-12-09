@@ -54,7 +54,9 @@ export function ItemRow({ item, author, actions }: ItemRowProps) {
   }, [optimistic]);
 
   // Reordering moves the element in the DOM, which restarts CSS animations; write in only once.
-  const [isFresh, setIsFresh] = useState(() => Date.now() - item.createdAt < FRESH_MS);
+  const [isFresh, setIsFresh] = useState(
+    () => Date.now() - Math.max(item.createdAt, item.arrivedAt ?? 0) < FRESH_MS,
+  );
   const swipeLabel = status === 'missing' ? he.statuses.toBuy : he.statuses.missing;
 
   const style = {

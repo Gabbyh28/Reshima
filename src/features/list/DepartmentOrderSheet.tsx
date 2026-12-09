@@ -17,7 +17,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Sheet } from '../../components/common/Sheet';
-import { setSetting } from '../../lib/db/settings';
+import { saveDepartmentOrder } from '../../lib/db/settings';
 import { DEFAULT_DEPARTMENT_ORDER, type DepartmentId } from '../../lib/departments/departments';
 import { useUi } from '../../store/ui';
 import { he } from '../../strings/he';
@@ -36,7 +36,7 @@ export function DepartmentOrderSheet({ order }: DepartmentOrderSheetProps) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const save = (next: DepartmentId[]) => void setSetting('departmentOrder', next);
+  const save = (next: DepartmentId[]) => void saveDepartmentOrder(next);
   const move = (index: number, delta: -1 | 1) => {
     const target = index + delta;
     if (target < 0 || target >= order.length) return;

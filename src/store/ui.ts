@@ -11,7 +11,8 @@ type Sheet =
   | { kind: 'none' }
   | { kind: 'editItem'; itemId: string; focus: 'name' | 'quantity' }
   | { kind: 'departmentOrder' }
-  | { kind: 'newList' };
+  | { kind: 'newList' }
+  | { kind: 'family' };
 
 interface UiState {
   sheet: Sheet;

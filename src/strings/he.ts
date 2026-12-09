@@ -1,6 +1,6 @@
 import type { DepartmentId } from '../lib/departments/departments';
 import type { SpeechErrorCode } from '../lib/platform/speech';
-import type { UnitId } from '../lib/types';
+import type { InkId, UnitId } from '../lib/types';
 
 export const he = {
   appName: 'פתק',
@@ -91,6 +91,61 @@ export const he = {
     network: 'זיהוי הדיבור צריך חיבור לרשת. בינתיים אפשר להקליד.',
     unknown: 'ההקלטה נעצרה. נסו שוב.',
   } satisfies Record<SpeechErrorCode, string>,
+  // Account and household (stage 5)
+  signInTitle: 'פתק משותף לכל המשפחה',
+  signInHint: 'מתחברים פעם אחת, וכל מה שכותבים מופיע אצל כולם, גם בלי רשת.',
+  signInGoogle: 'כניסה עם Google',
+  signInOr: 'או',
+  emailLabel: 'כתובת מייל',
+  emailPlaceholder: 'name@example.com',
+  sendMagicLink: 'שלחו לי קישור כניסה',
+  magicLinkSent: (email: string) => `שלחנו קישור ל-${email}. פותחים אותו מהטלפון הזה, וזהו.`,
+  useAnotherEmail: 'מייל אחר',
+  profileTitle: 'נעים להכיר',
+  profileHint: 'כך כולם יידעו מי כתב מה בפתק.',
+  displayName: 'איך קוראים לך?',
+  displayNamePlaceholder: 'למשל: אמא',
+  inkLabel: 'צבע הדיו שלך',
+  inks: {
+    blue: 'כחול',
+    green: 'ירוק',
+    purple: 'סגול',
+    sepia: 'חום',
+    teal: 'טורקיז',
+    black: 'שחור',
+  } satisfies Record<InkId, string>,
+  continue: 'המשך',
+  householdTitle: 'הבית שלך',
+  householdHint: 'פותחים בית חדש, או מצטרפים לבית שמישהו מהמשפחה כבר פתח.',
+  createHousehold: 'לפתוח בית חדש',
+  joinCodeLabel: 'קוד הצטרפות',
+  joinCodePlaceholder: 'למשל: K7PQ2M',
+  joinHousehold: 'להצטרף',
+  family: 'המשפחה',
+  familyTitle: 'המשפחה בפתק',
+  onlineNow: 'מחובר עכשיו',
+  inviteTitle: 'להזמין מישהו',
+  inviteHint: 'שולחים את הקישור, או מקריאים את הקוד. הקוד בתוקף שבוע.',
+  inviteCode: (code: string) => `קוד: ${code}`,
+  shareInvite: 'לשלוח הזמנה',
+  inviteShareText: 'בואו לכתוב איתי ברשימת הקניות שלנו בפתק',
+  inviteCopied: 'הקישור הועתק',
+  leaveHousehold: 'לעזוב את הבית',
+  leaveConfirm: 'לעזוב? הרשימות יימחקו מהטלפון הזה (אצל שאר המשפחה הן נשארות).',
+  signOut: 'יציאה מהחשבון',
+  syncOffline: (pending: number) =>
+    pending === 0
+      ? 'אין רשת'
+      : pending === 1
+        ? 'אין רשת · שינוי אחד ממתין'
+        : `אין רשת · ${pending} שינויים ממתינים`,
+  syncing: 'מסנכרן…',
+  accountErrors: {
+    offline: 'אין חיבור לרשת. נסו שוב כשתהיה רשת.',
+    invalidCode: 'הקוד לא נכון או שפג תוקפו. בקשו קוד חדש.',
+    invalidEmail: 'כתובת המייל לא נראית תקינה.',
+    unknown: 'משהו השתבש. נסו שוב.',
+  },
   departments: {
     produce: 'ירקות ופירות',
     dairy: 'מוצרי חלב',

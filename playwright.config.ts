@@ -9,6 +9,8 @@ export default defineConfig({
     url: 'http://localhost:4173',
     reuseExistingServer: true,
     timeout: 120_000,
+    // Local-only mode even when .env configures Supabase (sync has its own suite: e2e:sync).
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },

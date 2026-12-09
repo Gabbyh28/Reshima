@@ -13,6 +13,10 @@ interface ListHeaderProps {
   leftToBuy: number;
   totalItems: number;
   members: readonly Member[];
+  /** Synced mode: the family's inks become a button that opens the family sheet. */
+  onOpenFamily?: () => void;
+  /** Shown under the date when changes are waiting for the network. */
+  syncNote?: string | undefined;
 }
 
 const dateFormat = new Intl.DateTimeFormat('he-IL', {
@@ -31,7 +35,20 @@ export function ListHeader({
   leftToBuy,
   totalItems,
   members,
+  onOpenFamily,
+  syncNote,
 }: ListHeaderProps) {
+  const inks = (
+    <ul className={styles.inks} aria-label={he.familyInks}>
+      {members.map((member) => (
+        <li key={member.id} className={styles.ink} style={{ '--ink': member.ink } as CSSProperties}>
+          <span className={styles.dot} aria-hidden="true" />
+          {member.name}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <div className={styles.header}>
       <div className={styles.titleRow}>
@@ -72,19 +89,32 @@ export function ListHeader({
         </button>
       </div>
 
-      {members.length > 1 && (
-        <ul className={styles.inks} aria-label={he.familyInks}>
+      {syncNote && (
+        <p className={styles.syncNote} role="status">
+          {syncNote}
+        </p>
+      )}
+
+      {onOpenFamily ? (
+        <button
+          type="button"
+          className={`${styles.familyButton} ${styles.inks}`}
+          onClick={onOpenFamily}
+        >
+          <span className="visually-hidden">{he.family}: </span>
           {members.map((member) => (
-            <li
+            <span
               key={member.id}
               className={styles.ink}
               style={{ '--ink': member.ink } as CSSProperties}
             >
               <span className={styles.dot} aria-hidden="true" />
               {member.name}
-            </li>
+            </span>
           ))}
-        </ul>
+        </button>
+      ) : (
+        members.length > 1 && inks
       )}
     </div>
   );

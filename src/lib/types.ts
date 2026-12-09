@@ -13,6 +13,11 @@ export const UNIT_IDS = [
 
 export type ItemStatus = 'toBuy' | 'bought' | 'missing';
 
+export const INK_IDS = ['blue', 'green', 'purple', 'sepia', 'teal', 'black'] as const;
+export type InkId = (typeof INK_IDS)[number];
+
+export const inkCss = (ink: InkId) => `var(--ink-${ink})`;
+
 export interface Member {
   id: string;
   name: string;
@@ -32,6 +37,8 @@ export interface Item {
   /** Epoch milliseconds. */
   createdAt: number;
   updatedAt: number;
+  /** Set when the item arrived from another phone, so it is written in on screen. */
+  arrivedAt?: number;
 }
 
 export interface ShoppingList {

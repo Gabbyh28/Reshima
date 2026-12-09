@@ -24,7 +24,7 @@ afterEach(() => {
 
 async function setup() {
   const user = userEvent.setup();
-  render(<App />);
+  render(<App services={null} />);
   await screen.findByText('הפתק ריק — מה צריך?');
   return user;
 }
