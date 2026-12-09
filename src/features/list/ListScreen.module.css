@@ -1,0 +1,4 @@
+.screen {
+  padding-block: env(safe-area-inset-top) calc(var(--composer-height) + 2rem);
+  padding-inline: env(safe-area-inset-right) env(safe-area-inset-left);
+}

@@ -55,3 +55,41 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shared buttons (used in sheets and dialogs). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: var(--tap);
+  padding-inline: 1.2rem;
+  border: 2px solid transparent;
+  border-radius: 12px 14px 12px 13px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--ink-blue);
+  color: var(--paper);
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: rgb(0 0 0 / 0.15);
+  color: var(--ink-heading);
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: rgb(184 31 40 / 0.35);
+  color: var(--ink-red);
+}

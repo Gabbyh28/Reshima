@@ -32,12 +32,12 @@
 
 .header {
   padding-block: 1.75rem 0.5rem;
-  padding-inline: calc(var(--margin-gap) + 1rem) 1.25rem;
+  padding-inline: calc(var(--margin-gap) + 0.75rem) 0.75rem;
   border-block-end: 2px solid var(--rule);
 }
 
 .ruled {
-  padding-inline: calc(var(--margin-gap) + 1rem) 1.25rem;
+  padding-inline: calc(var(--margin-gap) + 0.75rem) 0.75rem;
   min-block-size: calc(var(--line) * 10);
   background-image: repeating-linear-gradient(
     to bottom,

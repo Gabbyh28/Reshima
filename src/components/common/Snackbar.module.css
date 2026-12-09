@@ -1,0 +1,42 @@
+.region {
+  position: fixed;
+  z-index: 20;
+  inset-inline: 0;
+  inset-block-end: calc(var(--composer-height) + 0.75rem + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.snackbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-block-size: var(--tap);
+  padding-block: 0.4rem;
+  padding-inline: 1.1rem 0.5rem;
+  border-radius: 10px;
+  background: #2d2a26;
+  color: #fbf7ea;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  pointer-events: auto;
+  animation: pop 180ms ease-out;
+}
+
+.action {
+  min-block-size: 2.5rem;
+  padding-inline: 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffd98a;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@keyframes pop {
+  from {
+    translate: 0 10px;
+    opacity: 0;
+  }
+}

@@ -15,6 +15,7 @@ const make = (department: DepartmentId, status: Item['status'] = 'toBuy'): Item 
     status,
     addedBy: 'm',
     createdAt: seq,
+    updatedAt: seq,
   };
 };
 

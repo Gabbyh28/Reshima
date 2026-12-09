@@ -3,16 +3,26 @@
 }
 
 .heading {
-  display: flex;
-  align-items: flex-end;
   block-size: var(--line);
   margin: 0;
-  padding-block-end: 0.4rem;
-  font-family: var(--font-hand);
   font-weight: 400;
-  font-size: 1.55rem;
+}
+
+.headingButton {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0 0 0.45rem;
+  border: none;
+  background: none;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
   line-height: 1;
   color: var(--ink-heading);
+  text-align: start;
+  cursor: pointer;
 }
 
 .headingText {
@@ -28,16 +38,43 @@
   overflow: visible;
 }
 
-.underline path {
+.underline path,
+.chevron path {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8px;
   stroke-linecap: round;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+}
+
+.count {
+  font-family: var(--font-num);
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+.chevron {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-start: auto;
+  margin-block-end: 0.1rem;
+  color: var(--ink-muted);
+  transition: rotate 200ms ease;
+}
+
+/* Collapsed: the arrow points toward the reading direction's end (left in RTL). */
+.chevron[data-collapsed='true']:dir(rtl) {
+  rotate: 90deg;
+}
+
+.chevron[data-collapsed='true']:dir(ltr) {
+  rotate: -90deg;
 }
 
 .items {
   margin: 0;
   padding: 0;
   list-style: none;
+  overflow: hidden;
 }

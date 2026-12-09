@@ -1,0 +1,182 @@
+import { classifyProduct } from '../departments/classify';
+import type { DepartmentId } from '../departments/departments';
+import { isValidQuantity, roundQuantity, stepQuantity } from '../list/quantity';
+import { cleanName, normalizeName } from '../text/normalize';
+import type { Item, ItemStatus, ProductMemory, UnitId } from '../types';
+import { db } from './db';
+
+export interface NewItemInput {
+  listId: string;
+  name: string;
+  quantity: number;
+  unit: UnitId;
+  addedBy: string;
+  /** When omitted, it is taken from the household's memory, then the dictionary. */
+  department?: DepartmentId | undefined;
+}
+
+export class InvalidItemError extends Error {}
+
+/** Department for a name: what the household taught us first, then the dictionary. */
+export async function resolveDepartment(name: string): Promise<DepartmentId> {
+  const memory = await db.productMemory.get(normalizeName(name));
+  return memory?.department ?? classifyProduct(name) ?? 'other';
+}
+
+/** An item with the same name that is still to be bought (or missing), if any. */
+export async function findDuplicate(listId: string, name: string): Promise<Item | undefined> {
+  const key = normalizeName(name);
+  const items = await db.items.where('listId').equals(listId).toArray();
+  return items.find((item) => item.status !== 'bought' && normalizeName(item.name) === key);
+}
+
+export async function addItem(input: NewItemInput): Promise<Item> {
+  const name = cleanName(input.name);
+  if (!name) throw new InvalidItemError('empty name');
+  if (!isValidQuantity(input.quantity)) throw new InvalidItemError('invalid quantity');
+
+  return db.transaction('rw', db.items, db.productMemory, async () => {
+    const now = Date.now();
+    const item: Item = {
+      id: crypto.randomUUID(),
+      listId: input.listId,
+      name,
+      quantity: roundQuantity(input.quantity),
+      unit: input.unit,
+      department: input.department ?? (await resolveDepartment(name)),
+      status: 'toBuy',
+      addedBy: input.addedBy,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await db.items.add(item);
+    await touchMemory(name, { unit: item.unit }, now);
+    return item;
+  });
+}
+
+async function update(id: string, patch: Partial<Omit<Item, 'id' | 'createdAt'>>): Promise<void> {
+  await db.items.update(id, { ...patch, updatedAt: Date.now() });
+}
+
+export async function changeQuantity(id: string, direction: 1 | -1): Promise<void> {
+  await db.transaction('rw', db.items, async () => {
+    const item = await db.items.get(id);
+    if (!item) return;
+    await update(id, { quantity: stepQuantity(item.quantity, item.unit, direction) });
+  });
+}
+
+export async function setQuantity(id: string, quantity: number, unit: UnitId): Promise<void> {
+  if (!isValidQuantity(quantity)) throw new InvalidItemError('invalid quantity');
+  await update(id, { quantity: roundQuantity(quantity), unit });
+}
+
+/** Adds to an existing item's quantity (used when merging a duplicate). */
+export async function increaseQuantity(id: string, amount: number): Promise<void> {
+  await db.transaction('rw', db.items, async () => {
+    const item = await db.items.get(id);
+    if (!item) return;
+    await update(id, { quantity: roundQuantity(item.quantity + amount), status: 'toBuy' });
+  });
+}
+
+export async function setStatus(id: string, status: ItemStatus): Promise<void> {
+  await update(id, { status });
+}
+
+/** Tap: to-buy ⇄ bought. A missing item that gets tapped counts as bought after all. */
+export async function toggleBought(id: string): Promise<ItemStatus | undefined> {
+  return db.transaction('rw', db.items, async () => {
+    const item = await db.items.get(id);
+    if (!item) return undefined;
+    const status: ItemStatus = item.status === 'bought' ? 'toBuy' : 'bought';
+    await update(id, { status });
+    return status;
+  });
+}
+
+/** Swipe or long press: to-buy ⇄ missing. */
+export async function toggleMissing(id: string): Promise<ItemStatus | undefined> {
+  return db.transaction('rw', db.items, async () => {
+    const item = await db.items.get(id);
+    if (!item) return undefined;
+    const status: ItemStatus = item.status === 'missing' ? 'toBuy' : 'missing';
+    await update(id, { status });
+    return status;
+  });
+}
+
+export async function renameItem(id: string, name: string): Promise<void> {
+  const clean = cleanName(name);
+  if (!clean) throw new InvalidItemError('empty name');
+  await update(id, { name: clean });
+}
+
+/** Moves an item to another department and remembers the choice for next time. */
+export async function setDepartment(id: string, department: DepartmentId): Promise<void> {
+  await db.transaction('rw', db.items, db.productMemory, async () => {
+    const item = await db.items.get(id);
+    if (!item) return;
+    await update(id, { department });
+    await touchMemory(item.name, { department }, Date.now(), false);
+  });
+}
+
+/** Deletes an item and returns it, so the caller can offer "undo". */
+export async function deleteItem(id: string): Promise<Item | undefined> {
+  return db.transaction('rw', db.items, async () => {
+    const item = await db.items.get(id);
+    if (item) await db.items.delete(id);
+    return item;
+  });
+}
+
+export async function restoreItem(item: Item): Promise<void> {
+  await db.items.put({ ...item, updatedAt: Date.now() });
+}
+
+async function touchMemory(
+  name: string,
+  patch: Partial<Pick<ProductMemory, 'department' | 'unit'>>,
+  now: number,
+  countAsAdded = true,
+): Promise<void> {
+  const key = normalizeName(name);
+  const existing = await db.productMemory.get(key);
+  await db.productMemory.put({
+    ...existing,
+    key,
+    ...patch,
+    timesAdded: (existing?.timesAdded ?? 0) + (countAsAdded ? 1 : 0),
+    lastAddedAt: countAsAdded ? now : (existing?.lastAddedAt ?? now),
+  });
+}
+
+export interface ItemDetails {
+  name: string;
+  quantity: number;
+  unit: UnitId;
+  department: DepartmentId;
+  status: ItemStatus;
+}
+
+/** Saves the edit sheet in one transaction. A changed department is remembered for next time. */
+export async function updateItemDetails(id: string, details: ItemDetails): Promise<void> {
+  const name = cleanName(details.name);
+  if (!name) throw new InvalidItemError('empty name');
+  if (!isValidQuantity(details.quantity)) throw new InvalidItemError('invalid quantity');
+
+  await db.transaction('rw', db.items, db.productMemory, async () => {
+    const item = await db.items.get(id);
+    if (!item) return;
+    await update(id, { ...details, name, quantity: roundQuantity(details.quantity) });
+    if (details.department !== item.department) {
+      await touchMemory(name, { department: details.department }, Date.now(), false);
+    }
+  });
+}
+
+export async function getProductMemory(name: string): Promise<ProductMemory | undefined> {
+  return db.productMemory.get(normalizeName(name));
+}

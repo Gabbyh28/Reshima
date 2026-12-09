@@ -1,34 +1,39 @@
-import { useMemo } from 'react';
-import { DepartmentSection } from '../components/list/DepartmentSection';
-import { PaperSheet } from '../components/paper/PaperSheet';
-import { DEMO_ITEMS, DEMO_MEMBERS } from '../lib/demo/demoData';
-import { DEFAULT_DEPARTMENT_ORDER } from '../lib/departments/departments';
-import { groupByDepartment } from '../lib/list/grouping';
+import { useEffect, useState } from 'react';
+import { ListScreen } from '../features/list/ListScreen';
+import { useLists, useSettings } from '../features/list/useListData';
+import { ensureDefaultLists } from '../lib/db/lists';
 import { he } from '../strings/he';
-import { ListHeader } from './ListHeader';
 import styles from './App.module.css';
 
 export function App() {
-  const members = useMemo(() => new Map(DEMO_MEMBERS.map((m) => [m.id, m])), []);
-  const groups = useMemo(() => groupByDepartment(DEMO_ITEMS, DEFAULT_DEPARTMENT_ORDER), []);
-  const leftToBuy = DEMO_ITEMS.filter((item) => item.status === 'toBuy').length;
+  const [error, setError] = useState(false);
+  const settings = useSettings();
+  const lists = useLists();
 
-  return (
-    <main className={styles.app}>
-      <PaperSheet
-        header={
-          <ListHeader
-            listName={he.mainList}
-            date={new Date()}
-            leftToBuy={leftToBuy}
-            members={DEMO_MEMBERS}
-          />
-        }
-      >
-        {groups.map((group) => (
-          <DepartmentSection key={group.department} group={group} members={members} />
-        ))}
-      </PaperSheet>
-    </main>
-  );
+  useEffect(() => {
+    ensureDefaultLists().catch(() => setError(true));
+  }, []);
+
+  if (error) {
+    return (
+      <p className={styles.status} role="alert">
+        {he.errorGeneric}
+      </p>
+    );
+  }
+
+  const activeList =
+    lists?.find((list) => list.id === settings?.activeListId) ??
+    lists?.find((list) => list.isDefault) ??
+    lists?.[0];
+
+  if (!settings || !lists || !activeList) {
+    return (
+      <p className={styles.status} role="status">
+        {he.loading}
+      </p>
+    );
+  }
+
+  return <ListScreen lists={lists} activeList={activeList} settings={settings} />;
 }

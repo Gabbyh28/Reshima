@@ -25,33 +25,40 @@
 ## טכנולוגיות
 React 19 + TypeScript (strict) + Vite · CSS Modules + משתני CSS · Zustand · Dexie (IndexedDB) · vite-plugin-pwa · Supabase (Auth, Postgres+RLS, Realtime, Edge Functions) · Claude Haiku (Edge Function) · Capacitor (Android) · Vitest + Testing Library · Playwright · ESLint + Prettier · zod.
 
-## מבנה הפרויקט (יעד)
+## מבנה הפרויקט
 ```
 src/
-  app/              App, routes, providers, layout
-  components/
-    paper/          PaperSheet, Tape, RuledLines, Handwriting primitives
-    list/           ItemRow, DepartmentSection, QuantityControl, PenStrike
-    voice/          MicButton, ConfirmSheet
-    common/         Button, Sheet, Snackbar, EmptyState
-  features/         list, voice, household, history, shopping, settings (screens + hooks)
-  lib/
-    parser/         Hebrew parser: normalize, numbers, units, split, singularize, dictionary, index
-    departments/    department enum, default order, product→department dictionary
-    db/             Dexie schema and repositories (the only place that touches IndexedDB)
-    sync/           outbox, push/pull, realtime, conflict resolution
-    supabase/       client and generated types
-    platform/       web/native adapters: speech, haptics, wakeLock, share
-  store/            Zustand stores (UI state only)
+  app/              App shell: bootstraps the database, loading and error states
+  components/       presentational, reusable
+    paper/          PaperSheet, Tape
+    list/           ItemRow (gestures, animations), DepartmentSection, PenStrike, QuantityInput, UnitPicker
+    common/         Sheet (native <dialog>), Snackbar
+  features/         screens + their hooks
+    list/           ListScreen, ListHeader (tabs), Composer, ItemEditor, DepartmentOrderSheet (lazy),
+                    NewListSheet, EmptyNote, useListData (live queries), useItemActions
+  hooks/            generic hooks (useItemGestures)
+  lib/              pure TypeScript, no React
+    text/           normalizeName / cleanName
+    departments/    ids and default order, dictionary, classifyProduct
+    list/           grouping, quantity steps and parsing, formatting
+    db/             Dexie schema + repositories (items, lists, settings): the ONLY code that touches IndexedDB
+    platform/       web/native adapters (haptics now; speech, wakeLock later)
+    parser/         (stage 3) Hebrew free-text parser
+    sync/, supabase/ (stage 5)
+  store/ui.ts       Zustand: transient UI state only (open sheet, snackbar)
   strings/he.ts     all user-facing strings
-  styles/           tokens.css, paper.css, fonts.css, themes (light / kraft-night)
-  assets/fonts/     self-hosted fonts (for offline use)
-supabase/
-  migrations/       SQL + RLS
-  functions/        parse-items (later: notify)
+  styles/           tokens.css, fonts.css, global.css (incl. shared .btn classes)
+  test/             vitest setup (fake-indexeddb, <dialog> polyfill), resetDb helper
 tests/e2e/          Playwright
-android/            created by Capacitor (stage 8)
+supabase/           (stage 5) migrations, functions
+android/            (stage 8) created by Capacitor
 ```
+
+## דפוסים שכדאי להכיר
+- **נתונים:** הקומפוננטות קוראות דרך `useLiveQuery` (ב-`features/*/use*.ts`) וכותבות רק דרך repositories ב-`lib/db`. ה-UI מתעדכן לבד אחרי כל כתיבה.
+- **הגדרות:** טבלת key/value אחת. כל מפתח, הטיפוס שלו וברירת המחדל מוגדרים ב-`Settings` / `DEFAULT_SETTINGS` (`lib/db/settings.ts`).
+- **אנימציה רק על שינוי:** שורה מזהה שינוי סטטוס בעזרת state של "הסטטוס הקודם", לא ב-ref, כדי לא לשבור את כללי ה-lint של react-hooks. מכיוון שסידור מחדש מזיז אלמנטים ב-DOM ומפעיל מחדש אנימציות CSS, אנימציה חד-פעמית נכבית ב-`onAnimationEnd`.
+- **בדיקות:** `resetDb()` ב-`beforeEach`. Testing Library מנרמל רווחים (גם nbsp), ולכן מחפשים טקסט עם רווח רגיל.
 
 ## פקודות
 ```bash

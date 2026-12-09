@@ -1,0 +1,35 @@
+import { create } from 'zustand';
+
+export interface SnackbarState {
+  id: number;
+  message: string;
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
+}
+
+type Sheet =
+  | { kind: 'none' }
+  | { kind: 'editItem'; itemId: string; focus: 'name' | 'quantity' }
+  | { kind: 'departmentOrder' }
+  | { kind: 'newList' };
+
+interface UiState {
+  sheet: Sheet;
+  snackbar: SnackbarState | null;
+  openSheet: (sheet: Sheet) => void;
+  closeSheet: () => void;
+  showSnackbar: (snackbar: Omit<SnackbarState, 'id'>) => void;
+  hideSnackbar: (id: number) => void;
+}
+
+let snackbarSeq = 0;
+
+/** Transient UI state only. Anything that must survive a reload lives in the database. */
+export const useUi = create<UiState>()((set) => ({
+  sheet: { kind: 'none' },
+  snackbar: null,
+  openSheet: (sheet) => set({ sheet }),
+  closeSheet: () => set({ sheet: { kind: 'none' } }),
+  showSnackbar: (snackbar) => set({ snackbar: { ...snackbar, id: ++snackbarSeq } }),
+  hideSnackbar: (id) => set((state) => (state.snackbar?.id === id ? { snackbar: null } : state)),
+}));

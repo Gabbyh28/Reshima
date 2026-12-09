@@ -21,4 +21,4 @@ npm run dev        # http://localhost:5173
 | `npm run e2e` | בדיקות קצה-לקצה בדפדפן (Playwright) |
 | `npm run lint` / `npm run typecheck` / `npm run format` | איכות קוד |
 
-![הפתק במובייל](docs/screenshots/stage1-mobile.png)
+![הפתק במובייל](docs/screenshots/stage2-list.png)

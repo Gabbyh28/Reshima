@@ -30,8 +30,9 @@
   --text-scale: 1;
 
   /* Layout: every row on the sheet is exactly one ruled line tall. */
-  --line: 2.75rem;
+  --line: 3rem;
   --margin-gap: 2.75rem;
   --sheet-max: 36rem;
   --tap: 3rem;
+  --composer-height: 4.5rem;
 }

@@ -1,0 +1,91 @@
+import type { CSSProperties } from 'react';
+import type { Member, ShoppingList } from '../../lib/types';
+import { he } from '../../strings/he';
+import styles from './ListHeader.module.css';
+
+interface ListHeaderProps {
+  lists: readonly ShoppingList[];
+  activeListId: string;
+  onSelectList: (id: string) => void;
+  onNewList: () => void;
+  onOrderDepartments: () => void;
+  date: Date;
+  leftToBuy: number;
+  totalItems: number;
+  members: readonly Member[];
+}
+
+const dateFormat = new Intl.DateTimeFormat('he-IL', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
+export function ListHeader({
+  lists,
+  activeListId,
+  onSelectList,
+  onNewList,
+  onOrderDepartments,
+  date,
+  leftToBuy,
+  totalItems,
+  members,
+}: ListHeaderProps) {
+  return (
+    <div className={styles.header}>
+      <div className={styles.titleRow}>
+        <h1 className={styles.title}>{he.appName}</h1>
+        {totalItems > 0 && (
+          <p className={styles.progress} aria-live="polite">
+            {he.leftToBuy(leftToBuy)}
+          </p>
+        )}
+      </div>
+
+      <nav className={styles.tabs} aria-label={he.lists}>
+        {lists.map((list) => (
+          <button
+            key={list.id}
+            type="button"
+            className={styles.tab}
+            aria-current={list.id === activeListId ? 'page' : undefined}
+            onClick={() => onSelectList(list.id)}
+          >
+            {list.name}
+          </button>
+        ))}
+        <button type="button" className={styles.tab} aria-label={he.newList} onClick={onNewList}>
+          +
+        </button>
+      </nav>
+
+      <div className={styles.metaRow}>
+        <p className={styles.meta}>
+          <time dateTime={date.toISOString().slice(0, 10)}>{dateFormat.format(date)}</time>
+        </p>
+        <button type="button" className={styles.orderButton} onClick={onOrderDepartments}>
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M5 2 V14 M2 11 L5 14 L8 11 M11 14 V2 M8 5 L11 2 L14 5" />
+          </svg>
+          {he.departmentOrder}
+        </button>
+      </div>
+
+      {members.length > 1 && (
+        <ul className={styles.inks} aria-label={he.familyInks}>
+          {members.map((member) => (
+            <li
+              key={member.id}
+              className={styles.ink}
+              style={{ '--ink': member.ink } as CSSProperties}
+            >
+              <span className={styles.dot} aria-hidden="true" />
+              {member.name}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -1,4 +1,9 @@
-.app {
-  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
-  padding-inline: env(safe-area-inset-right) env(safe-area-inset-left);
+.status {
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  color: var(--ink-heading);
 }

@@ -1,0 +1,88 @@
+import { lazy, Suspense, useMemo } from 'react';
+import { Snackbar } from '../../components/common/Snackbar';
+import { DepartmentSection } from '../../components/list/DepartmentSection';
+import { PaperSheet } from '../../components/paper/PaperSheet';
+import { setSetting, toggleCollapsed } from '../../lib/db/settings';
+import type { DepartmentId } from '../../lib/departments/departments';
+import { groupByDepartment } from '../../lib/list/grouping';
+import type { Settings } from '../../lib/db/settings';
+import type { ShoppingList } from '../../lib/types';
+import { useUi } from '../../store/ui';
+import { Composer } from './Composer';
+import { EmptyNote } from './EmptyNote';
+import { ItemEditor } from './ItemEditor';
+import { ListHeader } from './ListHeader';
+import { NewListSheet } from './NewListSheet';
+import { useItemActions } from './useItemActions';
+import { useListItems } from './useListData';
+import styles from './ListScreen.module.css';
+
+// Drag-and-drop is only needed on this sheet, so its library loads on first use.
+const DepartmentOrderSheet = lazy(() =>
+  import('./DepartmentOrderSheet').then((m) => ({ default: m.DepartmentOrderSheet })),
+);
+
+interface ListScreenProps {
+  lists: readonly ShoppingList[];
+  activeList: ShoppingList;
+  settings: Settings;
+}
+
+export function ListScreen({ lists, activeList, settings }: ListScreenProps) {
+  const items = useListItems(activeList.id);
+  const actions = useItemActions();
+  const openSheet = useUi((s) => s.openSheet);
+  const orderSheetOpen = useUi((s) => s.sheet.kind === 'departmentOrder');
+  const members = useMemo(() => new Map([[settings.me.id, settings.me]]), [settings.me]);
+  const groups = useMemo(
+    () => (items ? groupByDepartment(items, settings.departmentOrder) : []),
+    [items, settings.departmentOrder],
+  );
+  const leftToBuy = items?.filter((item) => item.status === 'toBuy').length ?? 0;
+
+  const revealDepartment = (department: DepartmentId) => {
+    if (settings.collapsedDepartments.includes(department)) void toggleCollapsed(department);
+  };
+
+  return (
+    <main className={styles.screen}>
+      <PaperSheet
+        header={
+          <ListHeader
+            lists={lists}
+            activeListId={activeList.id}
+            onSelectList={(id) => void setSetting('activeListId', id)}
+            onNewList={() => openSheet({ kind: 'newList' })}
+            onOrderDepartments={() => openSheet({ kind: 'departmentOrder' })}
+            date={new Date()}
+            leftToBuy={leftToBuy}
+            totalItems={items?.length ?? 0}
+            members={[...members.values()]}
+          />
+        }
+      >
+        {items && items.length === 0 && <EmptyNote />}
+        {groups.map((group) => (
+          <DepartmentSection
+            key={group.department}
+            group={group}
+            members={members}
+            collapsed={settings.collapsedDepartments.includes(group.department)}
+            onToggleCollapsed={() => void toggleCollapsed(group.department)}
+            actions={actions}
+          />
+        ))}
+      </PaperSheet>
+
+      <Composer listId={activeList.id} addedBy={settings.me.id} onAdded={revealDepartment} />
+      <Snackbar />
+      <ItemEditor />
+      {orderSheetOpen && (
+        <Suspense fallback={null}>
+          <DepartmentOrderSheet order={settings.departmentOrder} />
+        </Suspense>
+      )}
+      <NewListSheet />
+    </main>
+  );
+}

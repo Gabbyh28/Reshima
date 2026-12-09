@@ -1,0 +1,25 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.input {
+  min-block-size: var(--tap);
+  border: none;
+  border-block-end: 2px solid var(--rule);
+  background: transparent;
+  font-family: var(--font-hand);
+  font-size: 1.9rem;
+  color: var(--ink-blue);
+}
+
+.input:focus {
+  outline: none;
+  border-block-end-color: var(--ink-blue);
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+}

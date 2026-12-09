@@ -1,32 +1,109 @@
 .row {
+  position: relative;
+  block-size: var(--line);
+  color: var(--ink);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  block-size: 100%;
+  translate: var(--swipe) 0;
+  transition: translate 200ms ease-out;
+}
+
+.row[data-swiping='true'] .content {
+  transition: none;
+}
+
+/* Revealed behind the row while swiping. */
+.swipeHint {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: flex-end;
-  gap: 0.6rem;
-  block-size: var(--line);
-  padding-block-end: 0.3rem;
-  color: var(--ink);
+  justify-content: space-between;
+  padding-block-end: 0.5rem;
+  padding-inline: 0.25rem;
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink-red);
+  opacity: var(--swipe-progress);
+  pointer-events: none;
+}
+
+.toggle {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0 0 0.35rem;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .name {
   position: relative;
   min-inline-size: 0;
   font-family: var(--font-hand);
-  font-size: 1.75rem;
+  font-size: 1.85rem;
   line-height: 1;
-  /* Visible so the pen strike can overhang the text a little. */
-  overflow: visible;
 }
 
 .nameText {
   display: block;
+  padding-block: 0.2rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding-block: 0.2rem;
+}
+
+/* Written in letter by letter, starting at the right edge like a Hebrew writer. */
+.nameText[data-fresh='true'] {
+  animation: write var(--write-ms) steps(14, end) both;
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.quantityControl {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.quantity,
+.stepper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 0.45rem;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
 .quantity {
-  margin-inline-start: auto;
+  min-inline-size: 3rem;
+  padding-inline: 0.2rem;
   font-family: var(--font-num);
   font-weight: 500;
   font-size: 1.05rem;
@@ -34,9 +111,31 @@
   white-space: nowrap;
 }
 
+.stepper {
+  inline-size: 2.4rem;
+  font-family: var(--font-num);
+  font-size: 1.35rem;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.stepper span {
+  display: grid;
+  place-items: center;
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 48% 52% 50% 46%;
+}
+
+.stepper:hover,
+.stepper:focus-visible {
+  opacity: 1;
+}
+
 .row[data-status='bought'] .name,
 .row[data-status='bought'] .quantity {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 .row[data-status='missing'] {
@@ -44,13 +143,22 @@
 }
 
 .missingMark {
+  align-self: flex-end;
+  margin-block-end: 0.15rem;
+  padding-inline: 0.2rem;
   font-family: var(--font-hand);
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   line-height: 1;
   color: var(--ink-red);
-  rotate: -8deg;
-  translate: 0 -0.35rem;
-  padding-inline: 0.2rem;
   border-block-end: 2px solid currentColor;
   border-radius: 0 0 40% 60%;
+  rotate: -8deg;
+  animation: stamp 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes stamp {
+  from {
+    scale: 1.6;
+    opacity: 0;
+  }
 }

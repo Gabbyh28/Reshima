@@ -1,0 +1,44 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: grid;
+  place-items: center;
+  min-inline-size: 3rem;
+  min-block-size: 2.6rem;
+  padding-inline: 0.7rem;
+  border: 1.5px dashed rgb(0 0 0 / 0.2);
+  border-radius: 999px 900px 999px 950px;
+  font-family: var(--font-num);
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+.chip input:checked + span {
+  border-style: solid;
+  border-color: var(--ink-blue);
+  background: rgb(31 61 138 / 0.08);
+  color: var(--ink-blue);
+  font-weight: 500;
+}
+
+.chip input:focus-visible + span {
+  outline: 3px solid var(--ink-blue);
+  outline-offset: 2px;
+}

@@ -1,0 +1,81 @@
+.hint {
+  margin: -0.5rem 0 0.75rem;
+  color: var(--ink-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: var(--tap);
+  border-block-end: 1px solid var(--rule);
+  background: var(--paper);
+  touch-action: none;
+}
+
+.item[data-dragging='true'] {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 6px 16px rgb(40 30 10 / 0.2);
+  rotate: -1deg;
+}
+
+.handle,
+.arrow {
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.handle {
+  cursor: grab;
+}
+
+.handle svg {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.handle path {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.arrow {
+  font-size: 1.2rem;
+}
+
+.arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.name {
+  flex: 1;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+}
+
+.number {
+  font-family: var(--font-num);
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  padding-block-start: 1rem;
+}

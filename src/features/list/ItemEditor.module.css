@@ -1,0 +1,131 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.field > label,
+.field > span,
+.field > legend {
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.nameInput,
+.select {
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  border: none;
+  border-block-end: 2px solid var(--rule);
+  background: transparent;
+  color: var(--ink-heading);
+}
+
+.nameInput {
+  font-family: var(--font-hand);
+  font-size: 1.9rem;
+}
+
+.select {
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+}
+
+.nameInput:focus,
+.select:focus {
+  outline: none;
+  border-block-end-color: var(--ink-blue);
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.quickChip {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.6rem;
+  border: 1.5px dashed rgb(0 0 0 / 0.2);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-num);
+  font-size: 1rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.quickChip[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--ink-blue);
+  color: var(--ink-blue);
+}
+
+.segments {
+  display: flex;
+  inline-size: 100%;
+  gap: 0.35rem;
+}
+
+.segment {
+  position: relative;
+  flex: 1;
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--tap);
+  border: 1.5px solid rgb(0 0 0 / 0.15);
+  border-radius: 12px;
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+}
+
+.segment input:checked + span {
+  border-color: var(--ink-blue);
+  background: rgb(31 61 138 / 0.08);
+  color: var(--ink-blue);
+}
+
+.segment[data-status='missing'] input:checked + span {
+  border-color: var(--ink-red);
+  background: rgb(184 31 40 / 0.07);
+  color: var(--ink-red);
+}
+
+.segment input:focus-visible + span {
+  outline: 3px solid var(--ink-blue);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-block-start: 0.5rem;
+}
+
+.delete {
+  margin-inline-start: auto;
+}
