@@ -180,3 +180,49 @@ export async function updateItemDetails(id: string, details: ItemDetails): Promi
 export async function getProductMemory(name: string): Promise<ProductMemory | undefined> {
   return db.productMemory.get(normalizeName(name));
 }
+
+export interface BatchDraft {
+  name: string;
+  quantity: number;
+  unit: UnitId;
+  department: DepartmentId;
+  /** The user picked this department by hand: remember it for next time. */
+  rememberDepartment: boolean;
+}
+
+export interface BatchResult {
+  added: number;
+  merged: number;
+  departments: DepartmentId[];
+}
+
+/**
+ * Adds several items in one transaction (the confirm sheet's "add all"). An item that is
+ * already on the list in the same unit gets its quantity increased instead of a second line.
+ */
+export async function addItemsBatch(
+  listId: string,
+  addedBy: string,
+  drafts: readonly BatchDraft[],
+): Promise<BatchResult> {
+  const valid = drafts.filter((d) => cleanName(d.name) && isValidQuantity(d.quantity));
+  return db.transaction('rw', db.items, db.productMemory, async () => {
+    const result: BatchResult = { added: 0, merged: 0, departments: [] };
+    for (const draft of valid) {
+      const existing = await findDuplicate(listId, draft.name);
+      if (existing && existing.unit === draft.unit) {
+        await increaseQuantity(existing.id, draft.quantity);
+        result.merged += 1;
+        result.departments.push(existing.department);
+        continue;
+      }
+      const item = await addItem({ listId, addedBy, ...draft });
+      if (draft.rememberDepartment) {
+        await touchMemory(item.name, { department: draft.department }, Date.now(), false);
+      }
+      result.added += 1;
+      result.departments.push(item.department);
+    }
+    return result;
+  });
+}

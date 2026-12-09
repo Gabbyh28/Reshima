@@ -1,22 +1,23 @@
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Sheet } from '../../components/common/Sheet';
 import { QuantityInput } from '../../components/list/QuantityInput';
 import { UnitPicker } from '../../components/list/UnitPicker';
 import type { DepartmentId } from '../../lib/departments/departments';
 import { addItem, findDuplicate, getProductMemory, increaseQuantity } from '../../lib/db/items';
 import { formatQuantity } from '../../lib/list/format';
+import { parseItems, REVIEW_THRESHOLD, type ParsedItem } from '../../lib/parser';
 import { haptic } from '../../lib/platform/haptics';
-import { cleanName } from '../../lib/text/normalize';
 import type { Item, UnitId } from '../../lib/types';
 import { useUi } from '../../store/ui';
 import { he } from '../../strings/he';
+import { ConfirmItemsSheet } from '../add/ConfirmItemsSheet';
 import styles from './Composer.module.css';
 
 interface ComposerProps {
   listId: string;
   addedBy: string;
-  /** Called with the department of an item that was just written, so it can be shown. */
-  onAdded: (department: DepartmentId) => void;
+  /** Called with the departments that just received items, so collapsed ones can open. */
+  onAdded: (departments: DepartmentId[]) => void;
 }
 
 interface Draft {
@@ -38,6 +39,13 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
   const [unit, setUnit] = useState<UnitId>('unit');
   const [unitTouched, setUnitTouched] = useState(false);
   const [duplicate, setDuplicate] = useState<{ existing: Item; draft: Draft } | null>(null);
+  const [confirming, setConfirming] = useState<ParsedItem[] | null>(null);
+
+  // The same parser as voice input: "3 מלפפונים 2 חלב" becomes two items.
+  const parsed = useMemo(() => parseItems(name), [name]);
+  const single = parsed.items.length === 1 ? parsed.items[0] : undefined;
+  const textHasAmount = single !== undefined && (single.explicitQuantity || single.explicitUnit);
+  const showPreview = parsed.items.length > 1 || textHasAmount;
 
   const reset = () => {
     setName('');
@@ -50,22 +58,34 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
   const write = async (draft: Draft) => {
     const item = await addItem({ listId, addedBy, ...draft });
     haptic('light');
-    onAdded(item.department);
+    onAdded([item.department]);
     reset();
   };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const clean = cleanName(name);
-    if (!clean) return;
-    if (quantity === null) {
+    if (!name.trim()) return;
+    if (!single || single.confidence < REVIEW_THRESHOLD) {
+      // Several items, or one we are unsure about: let the user check them first.
+      if (parsed.items.length === 0) showSnackbar({ message: he.nothingUnderstood });
+      else setConfirming(parsed.items);
+      return;
+    }
+    if (!single.explicitQuantity && quantity === null) {
       showSnackbar({ message: he.invalidQuantity });
       return;
     }
     try {
-      const remembered = unitTouched ? undefined : (await getProductMemory(clean))?.unit;
-      const draft: Draft = { name: clean, quantity, unit: remembered ?? unit };
-      const existing = await findDuplicate(listId, clean);
+      const remembered =
+        single.explicitUnit || unitTouched
+          ? undefined
+          : (await getProductMemory(single.name))?.unit;
+      const draft: Draft = {
+        name: single.name,
+        quantity: single.explicitQuantity ? single.quantity : (quantity ?? 1),
+        unit: single.explicitUnit ? single.unit : (remembered ?? unit),
+      };
+      const existing = await findDuplicate(listId, draft.name);
       if (existing) setDuplicate({ existing, draft });
       else await write(draft);
     } catch {
@@ -81,7 +101,7 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
       if (choice === 'increase') {
         await increaseQuantity(existing.id, draft.quantity);
         haptic('light');
-        onAdded(existing.department);
+        onAdded([existing.department]);
         reset();
       } else {
         await write(draft);
@@ -117,7 +137,22 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
             </svg>
           </button>
         </div>
-        {expanded && (
+        {expanded && showPreview && (
+          <p className={styles.preview} aria-live="polite">
+            <span className={styles.previewLabel}>
+              {parsed.items.length === 1 ? he.willAdd : he.willAddMany(parsed.items.length)}
+            </span>{' '}
+            {parsed.items.map((item, index) => (
+              <span key={index} className={styles.previewItem}>
+                <bdi>{item.name}</bdi>{' '}
+                <span className={styles.previewAmount}>
+                  <bdi dir="ltr">{formatQuantity(item.quantity)}</bdi> {he.units[item.unit]}
+                </span>
+              </span>
+            ))}
+          </p>
+        )}
+        {expanded && !showPreview && (
           <div className={styles.details}>
             <QuantityInput
               value={quantity ?? 1}
@@ -136,6 +171,17 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
           </div>
         )}
       </form>
+
+      <ConfirmItemsSheet
+        items={confirming}
+        listId={listId}
+        addedBy={addedBy}
+        onClose={() => setConfirming(null)}
+        onAdded={(departments) => {
+          onAdded(departments);
+          reset();
+        }}
+      />
 
       <Sheet open={duplicate !== null} title={he.duplicateTitle} onClose={() => setDuplicate(null)}>
         {duplicate && (

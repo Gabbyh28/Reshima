@@ -40,8 +40,10 @@ export function ListScreen({ lists, activeList, settings }: ListScreenProps) {
   );
   const leftToBuy = items?.filter((item) => item.status === 'toBuy').length ?? 0;
 
-  const revealDepartment = (department: DepartmentId) => {
-    if (settings.collapsedDepartments.includes(department)) void toggleCollapsed(department);
+  const revealDepartments = (departments: DepartmentId[]) => {
+    for (const department of new Set(departments)) {
+      if (settings.collapsedDepartments.includes(department)) void toggleCollapsed(department);
+    }
   };
 
   return (
@@ -74,7 +76,7 @@ export function ListScreen({ lists, activeList, settings }: ListScreenProps) {
         ))}
       </PaperSheet>
 
-      <Composer listId={activeList.id} addedBy={settings.me.id} onAdded={revealDepartment} />
+      <Composer listId={activeList.id} addedBy={settings.me.id} onAdded={revealDepartments} />
       <Snackbar />
       <ItemEditor />
       {orderSheetOpen && (

@@ -39,3 +39,15 @@
 .input[aria-invalid='true'] {
   border-block-end-color: var(--ink-red);
 }
+
+.control[data-compact='true'] .step {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  font-size: 1.2rem;
+}
+
+.control[data-compact='true'] .input {
+  inline-size: 3rem;
+  block-size: 2.5rem;
+  font-size: 1.1rem;
+}

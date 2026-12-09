@@ -34,8 +34,9 @@ src/
     list/           ItemRow (gestures, animations), DepartmentSection, PenStrike, QuantityInput, UnitPicker
     common/         Sheet (native <dialog>), Snackbar
   features/         screens + their hooks
-    list/           ListScreen, ListHeader (tabs), Composer, ItemEditor, DepartmentOrderSheet (lazy),
-                    NewListSheet, EmptyNote, useListData (live queries), useItemActions
+    list/           ListScreen, ListHeader (tabs), Composer (live parse preview), ItemEditor,
+                    DepartmentOrderSheet (lazy), NewListSheet, EmptyNote, useListData, useItemActions
+    add/            ConfirmItemsSheet ("מה הבנתי"): shared by typing and (stage 4) voice
   hooks/            generic hooks (useItemGestures)
   lib/              pure TypeScript, no React
     text/           normalizeName / cleanName
@@ -43,7 +44,7 @@ src/
     list/           grouping, quantity steps and parsing, formatting
     db/             Dexie schema + repositories (items, lists, settings): the ONLY code that touches IndexedDB
     platform/       web/native adapters (haptics now; speech, wakeLock later)
-    parser/         (stage 3) Hebrew free-text parser
+    parser/         Hebrew free-text parser (see below)
     sync/, supabase/ (stage 5)
   store/ui.ts       Zustand: transient UI state only (open sheet, snackbar)
   strings/he.ts     all user-facing strings
@@ -53,6 +54,14 @@ tests/e2e/          Playwright
 supabase/           (stage 5) migrations, functions
 android/            (stage 8) created by Capacitor
 ```
+
+## המנתח (`src/lib/parser`)
+`parseItems(text) → { items: ParsedItem[], needsReview }`, טהור וסינכרוני (פחות מ-1ms למשפט).
+- `tokenize.ts`: פיצול לקטעים במפרידים קשים (פסיק, נקודה שאינה עשרונית, שורה חדשה, +), ואחר כך טוקנים: number / unit / fraction / separator / word. כאן מוחלט אם "ו" בתחילת מילה היא "וגם" או חלק מהמילה.
+- `numbers.ts`: מספרים במילים ובספרות (1–999, זכר/נקבה/סמיכות, "וחצי").
+- `assemble.ts`: מכונת מצבים שבונה פריטים. כאן ממוקמים סגנון prefix/postfix, פיצול לפי מילון, וחישוב ה-confidence.
+- `lexicon.ts`: כל רשימות המילים. מקרה חדש מתחילים בהוספת משפט לטבלה ב-`parser.test.ts`, ורק אחר כך מתקנים.
+- `REVIEW_THRESHOLD` (0.6): מתחת לסף, הפריט נשלח למסך האישור ובשלב 4 גם לשכבת ה-AI.
 
 ## דפוסים שכדאי להכיר
 - **נתונים:** הקומפוננטות קוראות דרך `useLiveQuery` (ב-`features/*/use*.ts`) וכותבות רק דרך repositories ב-`lib/db`. ה-UI מתעדכן לבד אחרי כל כתיבה.

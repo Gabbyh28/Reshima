@@ -1,0 +1,104 @@
+.hint {
+  margin: -0.5rem 0 0.5rem;
+  color: var(--ink-muted);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-block: 0.4rem 0.6rem;
+  border-block-end: 1px solid var(--rule);
+}
+
+.row[data-doubtful='true'] {
+  border-inline-start: 3px solid var(--ink-red);
+  padding-inline-start: 0.6rem;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--tap);
+  border: none;
+  border-block-end: 2px solid transparent;
+  background: transparent;
+  font-family: var(--font-hand);
+  font-size: 1.9rem;
+  color: var(--ink-blue);
+}
+
+.name:focus {
+  outline: none;
+  border-block-end-color: var(--ink-blue);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.remove svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+
+.remove path {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.select {
+  min-block-size: 2.5rem;
+  max-inline-size: 9.5rem;
+  padding-inline: 0.4rem;
+  border: 1.5px solid rgb(0 0 0 / 0.15);
+  border-radius: 10px;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  color: var(--ink-heading);
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.doubt {
+  font-weight: 500;
+  color: var(--ink-red);
+}
+
+.actions {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  gap: 0.6rem;
+  padding-block: 1rem 0.25rem;
+  background: var(--paper);
+}

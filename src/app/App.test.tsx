@@ -153,4 +153,58 @@ describe('the list screen', () => {
     await user.click(within(dialog).getByRole('button', { name: 'סיום' }));
     await waitFor(() => expect(headings()).toEqual(['מוצרי חלב', 'ירקות ופירות']));
   });
+
+  it('understands an amount typed with the name and adds it directly', async () => {
+    const user = await setup();
+    await user.type(screen.getByLabelText('שם המוצר'), 'שני ליטר חלב');
+    expect(screen.getByText('יתווסף:')).toBeInTheDocument();
+    // The manual quantity controls step aside while the text has its own amount.
+    expect(screen.queryByRole('button', { name: 'להגדיל כמות' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'הוספה' }));
+    await waitFor(() => expect(rowOf('חלב')).toHaveTextContent('2 ליטר'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('turns a typed sentence into several rows to confirm, then adds them all', async () => {
+    const user = await setup();
+    await addItem(user, 'חלב');
+    await screen.findByText('חלב');
+    await user.type(screen.getByLabelText('שם המוצר'), '3 מלפפונים 2 חלב, מברג');
+    expect(screen.getByText('יתווספו 3:')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'הוספה' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'מה הבנתי' });
+    expect(within(dialog).getByLabelText('שם המוצר בשורה 1')).toHaveValue('מלפפון');
+    expect(within(dialog).getByText("כבר בפתק (1 יח'), הכמות תגדל")).toBeInTheDocument();
+    // Fix a department by hand and drop nothing.
+    await user.selectOptions(within(dialog).getByLabelText('מחלקה של מברג'), 'ניקיון');
+    await user.click(within(dialog).getByRole('button', { name: 'הוסף הכול (3)' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(rowOf('מלפפון')).toHaveTextContent("3 יח'");
+    expect(rowOf('חלב')).toHaveTextContent("3 יח'");
+    expect(within(screen.getByRole('region', { name: 'ניקיון' })).getByText('מברג')).toBeVisible();
+    expect(screen.getByLabelText('שם המוצר')).toHaveValue('');
+    expect(await db.items.count()).toBe(3);
+  });
+
+  it('lets the user remove a row before adding', async () => {
+    const user = await setup();
+    await user.type(screen.getByLabelText('שם המוצר'), 'במבה וביסלי');
+    await user.click(screen.getByRole('button', { name: 'הוספה' }));
+    const dialog = await screen.findByRole('dialog', { name: 'מה הבנתי' });
+    await user.click(within(dialog).getByRole('button', { name: 'להסיר את ביסלי' }));
+    await user.click(within(dialog).getByRole('button', { name: 'הוספה' }));
+    await waitFor(() => expect(screen.getByText('במבה')).toBeInTheDocument());
+    expect(screen.queryByText('ביסלי')).not.toBeInTheDocument();
+  });
+
+  it('says so when it cannot find anything to add', async () => {
+    const user = await setup();
+    await user.type(screen.getByLabelText('שם המוצר'), 'בבקשה');
+    await user.click(screen.getByRole('button', { name: 'הוספה' }));
+    expect(
+      await screen.findByText('לא הבנתי מה להוסיף. נסו לכתוב את שם המוצר.'),
+    ).toBeInTheDocument();
+  });
 });

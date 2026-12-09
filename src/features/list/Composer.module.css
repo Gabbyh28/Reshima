@@ -102,3 +102,29 @@
   flex-direction: column;
   gap: 0.6rem;
 }
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  margin: 0;
+  padding-block-start: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+.previewLabel {
+  font-size: 0.85rem;
+}
+
+.previewItem {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  color: var(--ink-blue);
+}
+
+.previewAmount {
+  font-family: var(--font-num);
+  font-size: 0.9rem;
+}

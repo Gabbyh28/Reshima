@@ -22,3 +22,5 @@ npm run dev        # http://localhost:5173
 | `npm run lint` / `npm run typecheck` / `npm run format` | איכות קוד |
 
 ![הפתק במובייל](docs/screenshots/stage2-list.png)
+
+![מסך האישור](docs/screenshots/stage3-confirm.png)

@@ -2,6 +2,7 @@ import { resetDb } from '../../test/db';
 import { db } from './db';
 import {
   addItem,
+  addItemsBatch,
   changeQuantity,
   deleteItem,
   findDuplicate,
@@ -119,5 +120,68 @@ describe('updateItemDetails', () => {
   it('remembers the last unit a product was added with', async () => {
     await addItem({ ...base, name: 'חלב', unit: 'liter' });
     expect((await getProductMemory('חָלָב'))?.unit).toBe('liter');
+  });
+});
+
+describe('addItemsBatch', () => {
+  beforeEach(resetDb);
+
+  it('adds new items and merges same-unit duplicates, in order', async () => {
+    await addItem({ ...base, name: 'חלב', unit: 'liter' });
+    const result = await addItemsBatch('L1', 'me', [
+      { name: 'חלב', quantity: 2, unit: 'liter', department: 'dairy', rememberDepartment: false },
+      {
+        name: 'מלפפון',
+        quantity: 3,
+        unit: 'unit',
+        department: 'produce',
+        rememberDepartment: false,
+      },
+      {
+        name: 'מלפפון',
+        quantity: 1,
+        unit: 'unit',
+        department: 'produce',
+        rememberDepartment: false,
+      },
+    ]);
+    expect(result).toEqual({ added: 1, merged: 2, departments: ['dairy', 'produce', 'produce'] });
+    const items = await db.items.toArray();
+    expect(items.map((i) => [i.name, i.quantity])).toEqual(
+      expect.arrayContaining([
+        ['חלב', 3],
+        ['מלפפון', 4],
+      ]),
+    );
+    expect(items).toHaveLength(2);
+  });
+
+  it('adds a second line when the unit differs', async () => {
+    await addItem({ ...base, name: 'עגבניות', unit: 'kg' });
+    await addItemsBatch('L1', 'me', [
+      {
+        name: 'עגבניות',
+        quantity: 2,
+        unit: 'unit',
+        department: 'produce',
+        rememberDepartment: false,
+      },
+    ]);
+    expect(await db.items.count()).toBe(2);
+  });
+
+  it('remembers departments the user chose by hand', async () => {
+    await addItemsBatch('L1', 'me', [
+      { name: 'מברג', quantity: 1, unit: 'unit', department: 'cleaning', rememberDepartment: true },
+    ]);
+    expect((await getProductMemory('מברג'))?.department).toBe('cleaning');
+  });
+
+  it('skips empty names and invalid quantities', async () => {
+    const result = await addItemsBatch('L1', 'me', [
+      { name: ' ', quantity: 1, unit: 'unit', department: 'other', rememberDepartment: false },
+      { name: 'חלב', quantity: 0, unit: 'unit', department: 'dairy', rememberDepartment: false },
+    ]);
+    expect(result.added + result.merged).toBe(0);
   });
 });

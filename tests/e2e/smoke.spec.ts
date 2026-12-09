@@ -31,7 +31,7 @@ test('writes, crosses out and marks missing items, and keeps them after a reload
   page,
 }, testInfo) => {
   await addItem(page, 'עגבניות', { unit: 'ק"ג', plus: 1 });
-  await addItem(page, 'מלפפונים', { plus: 2 });
+  await addItem(page, 'מלפפון', { plus: 2 });
   await addItem(page, 'חלב 3%', { unit: 'ליטר', plus: 1 });
   await addItem(page, 'אבוקדו');
   await addItem(page, 'יוגורט Danone');
@@ -43,8 +43,8 @@ test('writes, crosses out and marks missing items, and keeps them after a reload
   await expect(headings).toHaveText(['ירקות ופירות', 'מוצרי חלב', 'משקאות', 'ניקיון']);
 
   // Tap → bought.
-  const cucumbers = page.locator('li', { hasText: 'מלפפונים' });
-  await cucumbers.getByRole('button', { name: /^מלפפונים/ }).click();
+  const cucumbers = page.locator('li', { hasText: 'מלפפון' });
+  await cucumbers.getByRole('button', { name: /^מלפפון/ }).click();
   await expect(cucumbers).toHaveAttribute('data-status', 'bought');
   await page
     .locator('li', { hasText: 'יוגורט' })
@@ -65,21 +65,18 @@ test('writes, crosses out and marks missing items, and keeps them after a reload
 
   // Bought items sink to the bottom of their department once the pen stroke is done.
   const produceRows = page.getByRole('region', { name: 'ירקות ופירות' }).locator('li');
-  await expect(produceRows.last()).toContainText('מלפפונים');
+  await expect(produceRows.last()).toContainText('מלפפון');
 
   await page.waitForTimeout(800);
   await page.screenshot({ path: testInfo.outputPath('note.png'), fullPage: true });
 
   await page.reload();
   await expect(page.locator('li', { hasText: 'אבוקדו' })).toHaveAttribute('data-status', 'missing');
-  await expect(page.locator('li', { hasText: 'מלפפונים' })).toHaveAttribute(
-    'data-status',
-    'bought',
-  );
+  await expect(page.locator('li', { hasText: 'מלפפון' })).toHaveAttribute('data-status', 'bought');
 });
 
 test('a fractional quantity reads "1½", not "½1", inside right-to-left text', async ({ page }) => {
-  await addItem(page, 'בננות', { unit: 'ק"ג', plus: 1 });
+  await addItem(page, 'עגבניות', { unit: 'ק"ג', plus: 1 });
   const number = page.locator('li bdi[dir="ltr"]', { hasText: '1½' });
   await expect(number).toBeVisible();
   const [oneX, halfX] = await number.evaluate((el) => {
@@ -122,4 +119,26 @@ test('a quantity keeps the space between number and unit', async ({ page }) => {
     return number.getBoundingClientRect().left - range.getBoundingClientRect().right;
   });
   expect(gap).toBeGreaterThan(2);
+});
+
+test('a typed sentence becomes separate rows after confirmation', async ({ page }, testInfo) => {
+  await page.getByLabel('שם המוצר').fill('שני ליטר חלב, שלושה מלפפונים, קילו עגבניות וחבילת פסטה');
+  await expect(page.getByText('יתווספו 4:')).toBeVisible();
+  await page.getByRole('button', { name: 'הוספה' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'מה הבנתי' });
+  await expect(dialog).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('confirm.png') });
+  await dialog.getByRole('button', { name: 'הוסף הכול (4)' }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect(page.locator('li', { hasText: 'חלב' })).toContainText('2 ליטר');
+  await expect(page.locator('li', { hasText: 'מלפפון' })).toContainText("3 יח'");
+  await expect(page.locator('li', { hasText: 'עגבניות' })).toContainText('1 ק"ג');
+  await expect(page.locator('li', { hasText: 'פסטה' })).toContainText('1 חבילה');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'ירקות ופירות',
+    'מוצרי חלב',
+    'יבשים',
+  ]);
 });

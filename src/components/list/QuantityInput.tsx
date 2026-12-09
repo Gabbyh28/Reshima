@@ -14,10 +14,20 @@ interface QuantityInputProps {
   label?: string | undefined;
   id?: string | undefined;
   autoFocus?: boolean | undefined;
+  /** Smaller buttons, for dense lists (still at least 40px to tap). */
+  compact?: boolean | undefined;
 }
 
 /** A − [number] + control. Typing accepts "1.5", "1,5" and "½". */
-export function QuantityInput({ value, unit, onChange, label, id, autoFocus }: QuantityInputProps) {
+export function QuantityInput({
+  value,
+  unit,
+  onChange,
+  label,
+  id,
+  autoFocus,
+  compact = false,
+}: QuantityInputProps) {
   const [text, setText] = useState(() => formatQuantity(value));
   const [lastValue, setLastValue] = useState(value);
   // Follow outside changes (e.g. a quick-pick chip), but not our own typing.
@@ -35,7 +45,7 @@ export function QuantityInput({ value, unit, onChange, label, id, autoFocus }: Q
   };
 
   return (
-    <div className={styles.control}>
+    <div className={styles.control} data-compact={compact}>
       <button
         type="button"
         className={styles.step}

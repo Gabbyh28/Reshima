@@ -1,15 +1,18 @@
-import { normalizeName } from '../text/normalize';
+import { normalizeName, withFinalLetter } from '../text/normalize';
 import type { DepartmentId } from './departments';
 import { buildDictionary, type ProductDictionary } from './dictionary';
 
 const dictionary: ProductDictionary = buildDictionary(normalizeName);
 const MAX_PHRASE_WORDS = 4;
+const firstWords = new Set([...dictionary.keys()].map((key) => key.split(' ')[0] ?? key));
 
 /** Very light singular forms, only used as a fallback lookup (the full parser comes in stage 3). */
 function singularCandidates(word: string): string[] {
   const out: string[] = [];
-  if (word.length > 3 && word.endsWith('ים')) out.push(word.slice(0, -2));
-  if (word.length > 3 && word.endsWith('ות')) out.push(word.slice(0, -2) + 'ה', word.slice(0, -2));
+  if (word.length > 3 && word.endsWith('ים')) out.push(withFinalLetter(word.slice(0, -2)));
+  if (word.length > 3 && word.endsWith('ות')) {
+    out.push(word.slice(0, -2) + 'ה', word.slice(0, -2) + 'ת', withFinalLetter(word.slice(0, -2)));
+  }
   return out;
 }
 
@@ -41,4 +44,23 @@ export function classifyProduct(
     }
   }
   return undefined;
+}
+
+/** Is this normalized phrase (or its simple singular) a product in the dictionary? */
+export function isKnownProduct(normalized: string): boolean {
+  if (dictionary.has(normalized)) return true;
+  return !normalized.includes(' ') && singularCandidates(normalized).some((c) => dictionary.has(c));
+}
+
+/** Does some dictionary product begin with this normalized word? */
+export function startsKnownProduct(word: string): boolean {
+  return firstWords.has(word) || singularCandidates(word).some((c) => firstWords.has(c));
+}
+
+/** Length (in words) of the longest dictionary product starting at `words[start]`, or 0. */
+export function longestProductAt(words: readonly string[], start: number): number {
+  for (let size = Math.min(MAX_PHRASE_WORDS, words.length - start); size >= 1; size--) {
+    if (isKnownProduct(words.slice(start, start + size).join(' '))) return size;
+  }
+  return 0;
 }
