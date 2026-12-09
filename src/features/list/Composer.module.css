@@ -128,3 +128,16 @@
   font-family: var(--font-num);
   font-size: 0.9rem;
 }
+
+.add[aria-busy='true'] {
+  animation: thinking 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes thinking {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -6,6 +6,17 @@ const dictionary: ProductDictionary = buildDictionary(normalizeName);
 const MAX_PHRASE_WORDS = 4;
 const firstWords = new Set([...dictionary.keys()].map((key) => key.split(' ')[0] ?? key));
 
+/**
+ * Plene spelling varies ("עגבנייה" / "עגבניה", "קפה נטול" ...): a doubled yod or vav inside
+ * a word is collapsed for a second-chance lookup.
+ */
+const collapseSpelling = (key: string) => key.replace(/יי/g, 'י').replace(/וו(?!$)/g, 'ו');
+const collapsedDictionary = new Map<string, DepartmentId>();
+for (const [key, department] of dictionary) {
+  const collapsed = collapseSpelling(key);
+  if (!collapsedDictionary.has(collapsed)) collapsedDictionary.set(collapsed, department);
+}
+
 /** Very light singular forms, only used as a fallback lookup (the full parser comes in stage 3). */
 function singularCandidates(word: string): string[] {
   const out: string[] = [];
@@ -27,6 +38,13 @@ export function classifyProduct(
 ): DepartmentId | undefined {
   const key = normalizeName(name);
   if (!key) return undefined;
+  const found = lookup(key, dict);
+  if (found || dict !== dictionary) return found;
+  const collapsed = collapseSpelling(key);
+  return collapsed === key ? undefined : lookup(collapsed, collapsedDictionary);
+}
+
+function lookup(key: string, dict: ProductDictionary): DepartmentId | undefined {
   const exact = dict.get(key);
   if (exact) return exact;
 
@@ -48,7 +66,9 @@ export function classifyProduct(
 
 /** Is this normalized phrase (or its simple singular) a product in the dictionary? */
 export function isKnownProduct(normalized: string): boolean {
-  if (dictionary.has(normalized)) return true;
+  if (dictionary.has(normalized) || collapsedDictionary.has(collapseSpelling(normalized))) {
+    return true;
+  }
   return !normalized.includes(' ') && singularCandidates(normalized).some((c) => dictionary.has(c));
 }
 

@@ -1,0 +1,134 @@
+.mic {
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 48% 52% 50% 46%;
+  background: var(--ink-red);
+  color: var(--paper);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgb(120 20 20 / 0.3);
+  transition: scale 120ms ease;
+}
+
+.mic:active {
+  scale: 0.92;
+}
+
+.mic svg {
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+}
+
+.mic rect,
+.mic path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  text-align: center;
+}
+
+.waves {
+  inline-size: min(70%, 16rem);
+  block-size: auto;
+  color: var(--ink-blue);
+}
+
+.waves path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform-origin: center;
+  opacity: 0.85;
+}
+
+.waves path:nth-child(2) {
+  opacity: 0.55;
+}
+
+.waves path:nth-child(3) {
+  opacity: 0.35;
+}
+
+.waves[data-active='true'] path {
+  animation: sway 1.1s ease-in-out infinite alternate;
+}
+
+.waves[data-active='true'] path:nth-child(2) {
+  animation-duration: 0.8s;
+  animation-delay: -0.3s;
+}
+
+.waves[data-active='true'] path:nth-child(3) {
+  animation-duration: 1.4s;
+  animation-delay: -0.6s;
+}
+
+@keyframes sway {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1.15);
+  }
+}
+
+.status {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+.transcript {
+  min-block-size: calc(var(--line) * 2);
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.9rem;
+  line-height: var(--line);
+  color: var(--ink-blue);
+  unicode-bidi: plaintext;
+}
+
+.interim {
+  opacity: 0.5;
+}
+
+.hint {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.error {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--ink-red);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+}
+
+.actions > :global(.btn) {
+  flex: 1 1 8rem;
+}

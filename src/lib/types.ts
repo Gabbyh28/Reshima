@@ -2,7 +2,14 @@ import type { DepartmentId } from './departments/departments';
 
 export type UnitId = 'unit' | 'kg' | 'gram' | 'liter' | 'pack' | 'tray';
 
-export const UNIT_IDS: readonly UnitId[] = ['unit', 'kg', 'gram', 'liter', 'pack', 'tray'];
+export const UNIT_IDS = [
+  'unit',
+  'kg',
+  'gram',
+  'liter',
+  'pack',
+  'tray',
+] as const satisfies readonly UnitId[];
 
 export type ItemStatus = 'toBuy' | 'bought' | 'missing';
 

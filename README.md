@@ -24,3 +24,10 @@ npm run dev        # http://localhost:5173
 ![הפתק במובייל](docs/screenshots/stage2-list.png)
 
 ![מסך האישור](docs/screenshots/stage3-confirm.png)
+
+![הוספה בקול](docs/screenshots/stage4-listening.png)
+
+## הוספה בקול ושכבת ה-AI
+
+- הקול משתמש ב-Web Speech API (עברית). הוא עובד ב-Chrome, ב-Edge וב-Safari, ודורש רשת והרשאת מיקרופון. בדפדפן שלא תומך מוצגת הודעה, ואפשר להקליד.
+- משפטים שהמנתח המקומי לא בטוח בהם נשלחים ל-Claude דרך ה-Edge Function `parse-items`, ורק כשיש רשת. מפתח Anthropic נשמר רק ב-Supabase secrets (`supabase/functions/.env.example`), ולעולם לא בקוד או בלקוח. בלי Supabase מוגדר, האפליקציה עובדת עם המנתח המקומי בלבד.

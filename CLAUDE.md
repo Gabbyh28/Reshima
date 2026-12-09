@@ -36,22 +36,25 @@ src/
   features/         screens + their hooks
     list/           ListScreen, ListHeader (tabs), Composer (live parse preview), ItemEditor,
                     DepartmentOrderSheet (lazy), NewListSheet, EmptyNote, useListData, useItemActions
-    add/            ConfirmItemsSheet ("מה הבנתי"): shared by typing and (stage 4) voice
+    add/            ConfirmItemsSheet ("מה הבנתי", shared by typing and voice), VoiceInput (mic + listening
+                    sheet), useVoiceCapture
   hooks/            generic hooks (useItemGestures)
   lib/              pure TypeScript, no React
     text/           normalizeName / cleanName
     departments/    ids and default order, dictionary, classifyProduct
     list/           grouping, quantity steps and parsing, formatting
     db/             Dexie schema + repositories (items, lists, settings): the ONLY code that touches IndexedDB
-    platform/       web/native adapters (haptics now; speech, wakeLock later)
+    platform/       web/native adapters: haptics, speech/ (SpeechRecognizer + Web Speech impl); wakeLock later
+    ai/             refine.ts: the AI second opinion (Edge Function call, zod validation, timeout, local fallback)
     parser/         Hebrew free-text parser (see below)
     sync/, supabase/ (stage 5)
   store/ui.ts       Zustand: transient UI state only (open sheet, snackbar)
   strings/he.ts     all user-facing strings
   styles/           tokens.css, fonts.css, global.css (incl. shared .btn classes)
-  test/             vitest setup (fake-indexeddb, <dialog> polyfill), resetDb helper
+  test/             vitest setup (fake-indexeddb, <dialog> polyfill), resetDb, FakeRecognition
 tests/e2e/          Playwright
-supabase/           (stage 5) migrations, functions
+supabase/functions/ parse-items/ (Deno entry, deno.json import map), _shared/ (pure cores + their Vitest tests,
+                    type-checked by tsconfig.edge.json); migrations from stage 5
 android/            (stage 8) created by Capacitor
 ```
 
@@ -61,7 +64,12 @@ android/            (stage 8) created by Capacitor
 - `numbers.ts`: מספרים במילים ובספרות (1–999, זכר/נקבה/סמיכות, "וחצי").
 - `assemble.ts`: מכונת מצבים שבונה פריטים. כאן ממוקמים סגנון prefix/postfix, פיצול לפי מילון, וחישוב ה-confidence.
 - `lexicon.ts`: כל רשימות המילים. מקרה חדש מתחילים בהוספת משפט לטבלה ב-`parser.test.ts`, ורק אחר כך מתקנים.
-- `REVIEW_THRESHOLD` (0.6): מתחת לסף, הפריט נשלח למסך האישור ובשלב 4 גם לשכבת ה-AI.
+- `REVIEW_THRESHOLD` (0.6): מתחת לסף, הפריט נשלח למסך האישור, וגם לשכבת ה-AI (`lib/ai/refine.ts`) כשיש רשת ו-Supabase מוגדר.
+
+## קול ו-AI
+- רכיבים לא נוגעים ב-`SpeechRecognition`, רק ב-`speech` מ-`lib/platform/speech`. בבדיקות מציבים `FakeRecognition` (`src/test/fakeSpeech.ts`) על `window.SpeechRecognition`. ב-e2e מזריקים מחלקה מזויפת ב-`addInitScript`, גם ל-`SpeechRecognition` וגם ל-`webkitSpeechRecognition`, כי ל-Chromium יש מימוש אמיתי.
+- ה-Edge Function לא סומכת על המודל: הפלט עובר zod ו-`cleanItems` בשרת, ועוד ולידציה ב-zod בלקוח. המחלקה מהמילון שלנו גוברת על ניחוש המודל.
+- מזהי יחידות ומחלקות משוכפלים ב-`_shared/parse-items-core.ts` (Deno לא מייבא מ-`src`), ובדיקה מוודאת שהם זהים.
 
 ## דפוסים שכדאי להכיר
 - **נתונים:** הקומפוננטות קוראות דרך `useLiveQuery` (ב-`features/*/use*.ts`) וכותבות רק דרך repositories ב-`lib/db`. ה-UI מתעדכן לבד אחרי כל כתיבה.
@@ -82,6 +90,7 @@ npm test             # Vitest (run once)
 npm run test:watch
 npm run e2e          # Playwright: build + preview + smoke tests (mobile & desktop)
 node scripts/generate-icons.mjs   # re-render PWA PNG icons from public/icon.svg
+npx deno check supabase/functions/parse-items/index.ts   # type-check the Deno entry (optional)
 # Stage 5 onwards:
 npx supabase start | npx supabase db reset | npx supabase functions serve
 # Stage 8 onwards:

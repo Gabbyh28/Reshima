@@ -24,6 +24,9 @@ describe('classifyProduct', () => {
     ['פסטה', 'dryGoods'],
     ['מלפפונים חמוצים', 'canned'],
     ['קישואים', 'produce'],
+    // Plene spelling variants of dictionary words.
+    ['עגבנייה', 'produce'],
+    ['גבינה לבנה', 'dairy'],
   ])('%s → %s', (name, department) => {
     expect(classifyProduct(name)).toBe(department);
   });

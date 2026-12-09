@@ -1,4 +1,5 @@
 import type { DepartmentId } from '../lib/departments/departments';
+import type { SpeechErrorCode } from '../lib/platform/speech';
 import type { UnitId } from '../lib/types';
 
 export const he = {
@@ -71,6 +72,25 @@ export const he = {
   nothingUnderstood: 'לא הבנתי מה להוסיף. נסו לכתוב את שם המוצר.',
   willAdd: 'יתווסף:',
   willAddMany: (count: number) => `יתווספו ${count}:`,
+  close: 'סגירה',
+  thinking: 'רגע, חושבים…',
+  heard: (text: string) => `שמעתי: „${text}”`,
+  nothingUnderstoodHeard: (text: string) => `שמעתי „${text}” אבל לא הבנתי מה להוסיף.`,
+  voiceStart: 'הוספה בקול',
+  voiceTitle: 'הוספה בקול',
+  voiceListening: 'מקשיבים…',
+  voiceThinking: 'רגע, מבינים מה נאמר…',
+  voiceHint: 'אומרים הכול במשפט אחד, למשל: „שני חלב, קילו עגבניות ולחם”',
+  voiceDone: 'סיימתי',
+  voiceRetry: 'לנסות שוב',
+  voiceErrors: {
+    unsupported: 'הדפדפן הזה לא תומך בהקלטה. אפשר להקליד, או לפתוח את הפתק ב-Chrome.',
+    'not-allowed': 'אין הרשאה למיקרופון. אפשר לאשר אותה בהגדרות הדפדפן ולנסות שוב.',
+    'no-speech': 'לא שמעתי כלום. נסו שוב, קצת יותר קרוב לטלפון.',
+    'audio-capture': 'לא מצאתי מיקרופון שעובד.',
+    network: 'זיהוי הדיבור צריך חיבור לרשת. בינתיים אפשר להקליד.',
+    unknown: 'ההקלטה נעצרה. נסו שוב.',
+  } satisfies Record<SpeechErrorCode, string>,
   departments: {
     produce: 'ירקות ופירות',
     dairy: 'מוצרי חלב',

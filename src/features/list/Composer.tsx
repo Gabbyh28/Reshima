@@ -11,6 +11,7 @@ import type { Item, UnitId } from '../../lib/types';
 import { useUi } from '../../store/ui';
 import { he } from '../../strings/he';
 import { ConfirmItemsSheet } from '../add/ConfirmItemsSheet';
+import { VoiceInput } from '../add/VoiceInput';
 import styles from './Composer.module.css';
 
 interface ComposerProps {
@@ -26,6 +27,12 @@ interface Draft {
   unit: UnitId;
 }
 
+interface Confirming {
+  items: ParsedItem[];
+  /** Set when the items came from the microphone. */
+  heard?: string | undefined;
+}
+
 const label = (quantity: number, unit: UnitId) => `${formatQuantity(quantity)} ${he.units[unit]}`;
 
 export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
@@ -39,7 +46,8 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
   const [unit, setUnit] = useState<UnitId>('unit');
   const [unitTouched, setUnitTouched] = useState(false);
   const [duplicate, setDuplicate] = useState<{ existing: Item; draft: Draft } | null>(null);
-  const [confirming, setConfirming] = useState<ParsedItem[] | null>(null);
+  const [confirming, setConfirming] = useState<Confirming | null>(null);
+  const [thinking, setThinking] = useState(false);
 
   // The same parser as voice input: "3 מלפפונים 2 חלב" becomes two items.
   const parsed = useMemo(() => parseItems(name), [name]);
@@ -62,13 +70,38 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
     reset();
   };
 
+  /**
+   * Shared by typing and voice: the local parse, a second opinion from the AI layer when the
+   * parser was unsure (online only), and then always the "what I understood" screen.
+   */
+  const openConfirm = async (text: string, heard?: string) => {
+    const local = parseItems(text);
+    let refined = { items: local.items };
+    if (local.needsReview) {
+      // Loaded on demand: zod and the AI client stay out of the main bundle.
+      const ai = await import('../../lib/ai/refine');
+      if (ai.shouldAskAi(local)) refined = await ai.refineItems(text, local);
+    }
+    if (refined.items.length === 0) {
+      showSnackbar({
+        message: heard ? he.nothingUnderstoodHeard(heard) : he.nothingUnderstood,
+      });
+      return;
+    }
+    setConfirming({ items: refined.items, heard });
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || thinking) return;
     if (!single || single.confidence < REVIEW_THRESHOLD) {
       // Several items, or one we are unsure about: let the user check them first.
-      if (parsed.items.length === 0) showSnackbar({ message: he.nothingUnderstood });
-      else setConfirming(parsed.items);
+      setThinking(true);
+      try {
+        await openConfirm(name);
+      } finally {
+        setThinking(false);
+      }
       return;
     }
     if (!single.explicitQuantity && quantity === null) {
@@ -131,11 +164,21 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <button type="submit" className={styles.add} aria-label={he.add} disabled={!expanded}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 5 V19 M5 12 H19" />
-            </svg>
-          </button>
+          {expanded ? (
+            <button
+              type="submit"
+              className={styles.add}
+              aria-label={thinking ? he.thinking : he.add}
+              aria-busy={thinking}
+              disabled={thinking}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 5 V19 M5 12 H19" />
+              </svg>
+            </button>
+          ) : (
+            <VoiceInput onResult={(text) => openConfirm(text, text)} />
+          )}
         </div>
         {expanded && showPreview && (
           <p className={styles.preview} aria-live="polite">
@@ -173,7 +216,8 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
       </form>
 
       <ConfirmItemsSheet
-        items={confirming}
+        items={confirming?.items ?? null}
+        heard={confirming?.heard}
         listId={listId}
         addedBy={addedBy}
         onClose={() => setConfirming(null)}

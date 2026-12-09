@@ -24,6 +24,8 @@ describe('parseItems: sentences (typed and spoken)', () => {
     ['חלב שני ליטר', ['חלב|2|liter']],
     ['חזה עוף קילו וחצי', ['חזה עוף|1.5|kg']],
     ['חלב x2', ['חלב|2|unit']],
+    // Plene spelling, as speech recognition often writes it, still splits on known products.
+    ['עגבנייה מלפפון', ['עגבנייה|1|unit', 'מלפפון|1|unit']],
     // Known products with no separators at all.
     ['חלב לחם ביצים', ['חלב|1|unit', 'לחם|1|unit', 'ביצים|1|unit']],
     // Multi-word products stay whole.

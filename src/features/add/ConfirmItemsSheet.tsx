@@ -18,6 +18,8 @@ interface ConfirmItemsSheetProps {
   items: readonly ParsedItem[] | null;
   listId: string;
   addedBy: string;
+  /** What the microphone heard, shown above the rows so mistakes are easy to spot. */
+  heard?: string | undefined;
   onClose: () => void;
   /** After adding: the departments that received items (so collapsed ones can open). */
   onAdded: (departments: DepartmentId[]) => void;
@@ -56,6 +58,7 @@ function ConfirmForm({
   items,
   listId,
   addedBy,
+  heard,
   onClose,
   onAdded,
 }: Omit<ConfirmItemsSheetProps, 'items'> & { items: readonly ParsedItem[] }) {
@@ -116,6 +119,7 @@ function ConfirmForm({
 
   return (
     <div className={styles.confirm}>
+      {heard && <p className={styles.heard}>{he.heard(heard)}</p>}
       <p className={styles.hint}>{he.confirmHint}</p>
       <ol className={styles.rows}>
         {rows.map((row, index) => (
