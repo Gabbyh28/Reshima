@@ -64,13 +64,20 @@ npm run typecheck    # tsc --noEmit
 npm run format       # Prettier
 npm test             # Vitest (run once)
 npm run test:watch
-npm run e2e          # Playwright (with --trace off)
+npm run e2e          # Playwright: build + preview + smoke tests (mobile & desktop)
+node scripts/generate-icons.mjs   # re-render PWA PNG icons from public/icon.svg
 # Stage 5 onwards:
 npx supabase start | npx supabase db reset | npx supabase functions serve
 # Stage 8 onwards:
 npm run build && npx cap sync android && npx cap open android
 ```
 > לעדכן את הקובץ הזה כשנוספות פקודות או שהמבנה משתנה.
+
+## עיצוב: החלטות שננעלו בשלב 1
+- פונטים (OFL, דרך `@fontsource`, ב-`src/styles/fonts.css`): **Gveret Levin** לכתב יד, **Playpen Sans Hebrew** למספרים, **Rubik** לטקסט UI ול"כתב קריא".
+- כל הצבעים והמידות ב-`src/styles/tokens.css`. כל שורה בפתק בגובה `--line` בדיוק, כדי שהכתב יישב על השורות.
+- כמות: המספר תמיד ב-`<bdi dir="ltr">`, אחרת "1½" מוצג כ-"½1" בתוך RTL (יש בדיקת e2e לזה).
+- Playwright מקומי מוצמד לגרסה 1.63.0, כדי להתאים לדפדפן המותקן בסביבה. לא לשדרג בנפרד.
 
 ## כללי קוד
 - **TypeScript strict.** אסור `any` (רק `unknown` עם צמצום טיפוס), ואסור `@ts-ignore`. נתונים מבחוץ (Supabase, AI, תשובות רשת) עוברים ולידציה ב-zod.

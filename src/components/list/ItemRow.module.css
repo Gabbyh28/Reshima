@@ -1,0 +1,56 @@
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  block-size: var(--line);
+  padding-block-end: 0.3rem;
+  color: var(--ink);
+}
+
+.name {
+  position: relative;
+  min-inline-size: 0;
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  line-height: 1;
+  /* Visible so the pen strike can overhang the text a little. */
+  overflow: visible;
+}
+
+.nameText {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-block: 0.2rem;
+}
+
+.quantity {
+  margin-inline-start: auto;
+  font-family: var(--font-num);
+  font-weight: 500;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.row[data-status='bought'] .name,
+.row[data-status='bought'] .quantity {
+  opacity: 0.5;
+}
+
+.row[data-status='missing'] {
+  color: var(--ink-red);
+}
+
+.missingMark {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--ink-red);
+  rotate: -8deg;
+  translate: 0 -0.35rem;
+  padding-inline: 0.2rem;
+  border-block-end: 2px solid currentColor;
+  border-radius: 0 0 40% 60%;
+}

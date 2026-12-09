@@ -1,0 +1,47 @@
+.sheet {
+  position: relative;
+  inline-size: min(100% - 1.5rem, var(--sheet-max));
+  margin-inline: auto;
+  margin-block: 2.25rem 3rem;
+  padding-block-end: calc(var(--line) * 2);
+  background-color: var(--paper);
+  background-image:
+    url('/textures/paper.svg'), linear-gradient(170deg, transparent 70%, var(--paper-shade));
+  border-radius: 2px 2px 3px 3px;
+  box-shadow: var(--paper-shadow);
+  rotate: -0.5deg;
+}
+
+/* Red margin: two thin lines on the start (right) side, full height. */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--margin-gap);
+  inline-size: 4px;
+  border-inline: 1px solid var(--margin-rule);
+  pointer-events: none;
+}
+
+.tape {
+  position: absolute;
+  inset-block-start: -1.1rem;
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+.header {
+  padding-block: 1.75rem 0.5rem;
+  padding-inline: calc(var(--margin-gap) + 1rem) 1.25rem;
+  border-block-end: 2px solid var(--rule);
+}
+
+.ruled {
+  padding-inline: calc(var(--margin-gap) + 1rem) 1.25rem;
+  min-block-size: calc(var(--line) * 10);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--line) - 1px),
+    var(--rule) calc(var(--line) - 1px) var(--line)
+  );
+}

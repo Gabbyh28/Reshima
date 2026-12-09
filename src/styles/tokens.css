@@ -1,0 +1,37 @@
+:root {
+  /* Paper */
+  --desk: #d9cfbd;
+  --desk-shade: #c9bda7;
+  --paper: #fbf7ea;
+  --paper-shade: #f1ead6;
+  --rule: rgb(84 128 190 / 0.34);
+  --margin-rule: rgb(208 70 70 / 0.55);
+  --tape: rgb(240 232 196 / 0.78);
+  --tape-edge: rgb(120 105 70 / 0.3);
+  --paper-shadow:
+    0 1px 1px rgb(60 45 20 / 0.08), 0 4px 10px rgb(60 45 20 / 0.12),
+    0 18px 40px -12px rgb(60 45 20 / 0.35), -6px 22px 24px -18px rgb(60 45 20 / 0.45);
+
+  /* Ink (each family member writes in one of these). All pass AA on --paper. */
+  --ink-blue: #1f3d8a;
+  --ink-green: #1d5e3a;
+  --ink-purple: #5a2b86;
+  --ink-sepia: #6b3a1c;
+  --ink-teal: #0d5866;
+  --ink-black: #262626;
+  --ink-red: #b81f28;
+  --ink-heading: #2a2a33;
+  --ink-muted: #5f5a4e;
+
+  /* Type */
+  --font-hand: 'Gveret Levin', 'Amatic SC', cursive;
+  --font-num: 'Playpen Sans Hebrew', 'Rubik', system-ui, sans-serif;
+  --font-ui: 'Rubik', system-ui, sans-serif;
+  --text-scale: 1;
+
+  /* Layout: every row on the sheet is exactly one ruled line tall. */
+  --line: 2.75rem;
+  --margin-gap: 2.75rem;
+  --sheet-max: 36rem;
+  --tap: 3rem;
+}

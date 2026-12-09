@@ -1,0 +1,17 @@
+node_modules
+dist
+dev-dist
+coverage
+playwright-report
+test-results
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+android/app/build
+android/.gradle
+*.keystore
+*.jks

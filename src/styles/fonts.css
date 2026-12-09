@@ -1,0 +1,9 @@
+/* Self-hosted fonts (precached by the service worker, so they work offline). */
+@import '@fontsource/gveret-levin/hebrew-400.css';
+@import '@fontsource/gveret-levin/latin-400.css';
+@import '@fontsource/playpen-sans-hebrew/hebrew-500.css';
+@import '@fontsource/playpen-sans-hebrew/latin-500.css';
+@import '@fontsource/rubik/hebrew-400.css';
+@import '@fontsource/rubik/latin-400.css';
+@import '@fontsource/rubik/hebrew-500.css';
+@import '@fontsource/rubik/latin-500.css';

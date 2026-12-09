@@ -1,0 +1,43 @@
+.section + .section {
+  margin-block-start: var(--line);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  block-size: var(--line);
+  margin: 0;
+  padding-block-end: 0.4rem;
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--ink-heading);
+}
+
+.headingText {
+  position: relative;
+}
+
+.underline {
+  position: absolute;
+  inset-inline: -0.2rem;
+  inset-block-end: -0.35rem;
+  inline-size: calc(100% + 0.4rem);
+  block-size: 0.45rem;
+  overflow: visible;
+}
+
+.underline path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

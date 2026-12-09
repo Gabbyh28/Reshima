@@ -1,0 +1,4 @@
+.app {
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-right) env(safe-area-inset-left);
+}
