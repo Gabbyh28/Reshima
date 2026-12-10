@@ -70,7 +70,9 @@ async function write(page: Page, lines: string[]) {
     await input.fill(line);
     await page.getByRole('button', { name: 'הוספה', exact: true }).first().click();
     // Either written at once, or the confirmation sheet opens (it may take a moment).
-    await expect(input.and(page.locator('[value=""]')).or(confirm)).toBeVisible();
+    await expect
+      .poll(async () => (await input.inputValue()) === '' || (await confirm.isVisible()))
+      .toBe(true);
     if (await confirm.isVisible()) await confirm.getByRole('button', { name: /^הוס/ }).click();
     await expect(input).toHaveValue('');
   }

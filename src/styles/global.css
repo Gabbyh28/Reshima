@@ -106,7 +106,8 @@ button {
     background: #fff;
   }
 
-  #root {
+  #root,
+  body::before {
     display: none;
   }
 }

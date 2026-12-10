@@ -23,12 +23,18 @@
   min-inline-size: 0;
   block-size: 3.25rem;
   padding-inline: 0.5rem;
+  /* One row of text, centered like an <input>; long text scrolls sideways (wrap="off"). */
+  padding-block: calc((3.25rem - 2px - 1.3em) / 2) 0;
   border: none;
   border-block-end: 2px solid var(--rule);
   background: transparent;
   font-family: var(--font-hand);
   font-size: calc(1.9rem * var(--hand-scale));
+  line-height: 1.3;
   color: var(--accent);
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
 }
 
 .input::placeholder {
@@ -176,6 +182,6 @@
   border: 1px solid rgb(255 255 255 / 0.7);
   border-block-end: none;
   border-radius: 24px 24px 0 0;
-  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
   backdrop-filter: blur(20px) saturate(1.4);
 }

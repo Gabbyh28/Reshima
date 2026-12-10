@@ -206,7 +206,7 @@ export const he = {
   voiceDone: 'סיימתי',
   voiceRetry: 'לנסות שוב',
   voiceErrors: {
-    unsupported: 'הדפדפן הזה לא תומך בהקלטה. אפשר להקליד, או לפתוח את הפתק ב-Chrome.',
+    unsupported: 'הדפדפן הזה לא תומך בהקלטה. אפשר להקליד, או לפתוח את האתר ב-Chrome.',
     'not-allowed': 'אין הרשאה למיקרופון. אפשר לאשר אותה בהגדרות הדפדפן ולנסות שוב.',
     'no-speech': 'לא שמעתי כלום. נסו שוב, קצת יותר קרוב לטלפון.',
     'audio-capture': 'לא מצאתי מיקרופון שעובד.',
@@ -214,7 +214,7 @@ export const he = {
     unknown: 'ההקלטה נעצרה. נסו שוב.',
   } satisfies Record<SpeechErrorCode, string>,
   // Account and household (stage 5)
-  signInTitle: 'פתק משותף לכל המשפחה',
+  signInTitle: 'רשימת קניות משותפת לכל המשפחה',
   signInHint: 'מתחברים פעם אחת, וכל מה שכותבים מופיע אצל כולם, גם בלי רשת.',
   signInGoogle: 'כניסה עם Google',
   signInOr: 'או',
@@ -251,7 +251,7 @@ export const he = {
   inviteHint: 'שולחים את הקישור, או מקריאים את הקוד. הקוד בתוקף שבוע.',
   inviteCode: (code: string) => `קוד: ${code}`,
   shareInvite: 'לשלוח הזמנה',
-  inviteShareText: 'בואו לכתוב איתי ברשימת הקניות שלנו בפתק',
+  inviteShareText: 'בואו לכתוב איתי ברשימת הקניות המשותפת שלנו באפליקציה „רשימה”',
   inviteCopied: 'הקישור הועתק',
   leaveHousehold: 'לעזוב את הבית',
   leaveConfirm: 'לעזוב? הרשימות יימחקו מהטלפון הזה (אצל שאר המשפחה הן נשארות).',

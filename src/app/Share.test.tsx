@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../lib/db/db';
 import { resetDb } from '../test/db';
@@ -20,9 +20,8 @@ describe('WhatsApp in and out', () => {
 - חלב 2
 - לחם
 • עגבניות קילו`;
-    fireEvent.paste(screen.getByLabelText('שם המוצר'), {
-      clipboardData: { getData: () => pasted },
-    });
+    await user.click(screen.getByLabelText('שם המוצר'));
+    await user.paste(pasted);
 
     const dialog = await screen.findByRole('dialog', { name: 'מה הבנתי' });
     expect(within(dialog).getByLabelText('שם המוצר בשורה 1')).toHaveValue('חלב');
@@ -31,6 +30,13 @@ describe('WhatsApp in and out', () => {
     await user.click(within(dialog).getByRole('button', { name: 'הוסף הכול (3)' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await db.items.count()).toBe(3);
+    expect(screen.getByLabelText('שם המוצר')).toHaveValue('');
+  });
+
+  it('still adds a single item with Enter', async () => {
+    const user = await setup();
+    await user.type(screen.getByLabelText('שם המוצר'), 'חלב{Enter}');
+    await screen.findByText('חלב');
     expect(screen.getByLabelText('שם המוצר')).toHaveValue('');
   });
 

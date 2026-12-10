@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Sheet } from '../../components/common/Sheet';
 import { QuantityInput } from '../../components/list/QuantityInput';
 import { UnitPicker } from '../../components/list/UnitPicker';
@@ -41,7 +41,8 @@ const label = (quantity: number, unit: UnitId) => `${formatQuantity(quantity)} $
 export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
   const inputId = useId();
   const unitGroup = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const showSnackbar = useUi((s) => s.showSnackbar);
 
   const [name, setName] = useState('');
@@ -103,19 +104,32 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
   };
 
   /**
-   * A list pasted from a chat: one line per item. A one-line field would glue the lines
-   * together, so the paste goes straight to the "what I understood" screen instead.
+   * The field is a one-row textarea, so a list pasted from a chat keeps its lines however it
+   * arrives (a paste, or the keyboard's clipboard chip, which is no paste event). Several lines go
+   * straight to the "what I understood" screen; a lone new line is Enter, which adds.
    */
-  const paste = (event: ClipboardEvent<HTMLInputElement>) => {
-    const pasted = event.clipboardData.getData('text/plain');
-    if (!/\n/.test(pasted.trim()) || thinking) return;
-    event.preventDefault();
-    const text = name.trim() ? `${name}\n${pasted}` : pasted;
+  const change = (value: string) => {
+    if (!value.includes('\n')) {
+      setName(value);
+      return;
+    }
+    if (!value.trim().includes('\n')) {
+      setName(value.replace(/\r?\n/g, ''));
+      formRef.current?.requestSubmit();
+      return;
+    }
+    if (thinking) return;
     setName('');
     setThinking(true);
-    openConfirm(text)
+    openConfirm(value)
       .catch(() => showSnackbar({ message: he.errorGeneric }))
       .finally(() => setThinking(false));
+  };
+
+  const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    formRef.current?.requestSubmit();
   };
 
   const submit = async (event: FormEvent) => {
@@ -201,7 +215,12 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
 
   return (
     <>
-      <form className={styles.composer} onSubmit={(e) => void submit(e)} data-expanded={expanded}>
+      <form
+        ref={formRef}
+        className={styles.composer}
+        onSubmit={(e) => void submit(e)}
+        data-expanded={expanded}
+      >
         {expanded && suggestions.length > 0 && (
           <ul className={styles.completions} aria-label={he.completionsLabel}>
             {suggestions.map((memory) => {
@@ -226,16 +245,18 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
           <label htmlFor={inputId} className="visually-hidden">
             {he.composerLabel}
           </label>
-          <input
+          <textarea
             ref={inputRef}
             id={inputId}
             className={styles.input}
             placeholder={he.composerPlaceholder}
             autoComplete="off"
             enterKeyHint="done"
+            rows={1}
+            wrap="off"
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            onPaste={paste}
+            onChange={(e) => change(e.target.value)}
+            onKeyDown={enter}
           />
           {expanded ? (
             <button

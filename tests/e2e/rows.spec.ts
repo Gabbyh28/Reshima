@@ -9,7 +9,9 @@ test('long names wrap onto a second ruled line', async ({ page }, testInfo) => {
     await input.fill(name);
     await page.getByRole('button', { name: 'הוספה', exact: true }).click();
     const confirm = page.getByRole('dialog', { name: 'מה הבנתי' });
-    await expect(input.and(page.locator('[value=""]')).or(confirm)).toBeVisible();
+    await expect
+      .poll(async () => (await input.inputValue()) === '' || (await confirm.isVisible()))
+      .toBe(true);
     if (await confirm.isVisible()) await confirm.getByRole('button', { name: /^הוס/ }).click();
     await expect(input).toHaveValue('');
   }
