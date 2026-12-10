@@ -9,8 +9,25 @@
   --tape: rgb(240 232 196 / 0.78);
   --tape-edge: rgb(120 105 70 / 0.3);
   --paper-shadow:
-    0 1px 1px rgb(60 45 20 / 0.08), 0 4px 10px rgb(60 45 20 / 0.12),
-    0 18px 40px -12px rgb(60 45 20 / 0.35), -6px 22px 24px -18px rgb(60 45 20 / 0.45);
+    0 1px 1px rgb(var(--shadow-rgb) / 0.08), 0 4px 10px rgb(var(--shadow-rgb) / 0.12),
+    0 18px 40px -12px rgb(var(--shadow-rgb) / 0.35),
+    -6px 22px 24px -18px rgb(var(--shadow-rgb) / 0.45);
+
+  /*
+   * The classic theme, for the first paint. lib/theme/themes.ts is the source of truth for every
+   * theme (including these values) and lib/platform/appearance.ts applies it on <html>.
+   */
+  --desk-glow: rgb(255 255 255 / 0.35);
+  --shadow-rgb: 60 45 20;
+  --hairline: rgb(0 0 0 / 0.15);
+  --tint-accent: rgb(31 61 138 / 0.08);
+  --tint-danger: rgb(184 31 40 / 0.07);
+  --tint-success: rgb(29 94 58 / 0.1);
+  --toast: #2d2a26;
+  --toast-ink: #fbf7ea;
+  --toast-action: #ffd98a;
+  --slip: #fff3a8;
+  --slip-ink: #2a2a33;
 
   /* Ink (each family member writes in one of these). All pass AA on --paper. */
   --ink-blue: #1f3d8a;

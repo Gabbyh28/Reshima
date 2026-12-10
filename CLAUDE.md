@@ -23,6 +23,8 @@
 - **קול:** Web Speech API (`he-IL`) באתר, ופלאגין נייטיבי באנדרואיד.
 - **עוד:** מוצרים קבועים (כוכבית), ארכיון פתקים, השלמה אוטומטית, הצעות חכמות לפי תדירות קנייה, מצב קנייה (המסך דולק, מונה "נשארו 7", presence "אמא בסופר עכשיו 🛒"), מצב לילה (נייר קרפט כהה), רטט באנדרואיד. Push נדחה לשלב אחרון ואופציונלי.
 - **אופליין מלא:** כל שינוי נשמר מקומית ומסתנכרן בלי איבוד נתונים ובלי כפילויות.
+- **ערכות עיצוב:** קלאסי, מחברת משבצות, פתק צהוב, קרפט לילה, לוח גיר, ו"אוטומטי" (קלאסי/קרפט לפי מצב כהה). הגדרות: ערכה, גודל טקסט, כתב קריא, שם ודיו.
+- **מצב קנייה:** "אני בסופר 🛒": המסך דולק, מה שנקנה מתקפל, מונה גדול, presence. "סיימתי" ← סיכום ← תלישת דף ← ארכיון.
 - **עיצוב:** נייר פתקים עם טקסטורה, שורות כחולות דהויות, קו שוליים אדום **מימין**, סלוטייפ חצי שקוף, הטיה קלה וצל. פונט כתב יד עברי, ופונט קריא למספרים. אנימציות: משיכת עט, כתיבה אות-אחר-אות, קריעת דף.
 
 ## טכנולוגיות
@@ -31,7 +33,8 @@ React 19 + TypeScript (strict) + Vite · CSS Modules + משתני CSS · Zustand
 ## מבנה הפרויקט
 ```
 src/
-  app/              App (local-only NoteApp, or lazy-loaded Supabase services + AccountGate), NoteApp
+  app/              App (local-only NoteApp, or lazy-loaded Supabase services + AccountGate), NoteApp,
+                    useAppearance (applies theme + reading settings)
   components/       presentational, reusable
     paper/          PaperSheet, Tape
     list/           ItemRow (gestures, animations), DepartmentSection, PenStrike, QuantityInput, UnitPicker
@@ -42,7 +45,8 @@ src/
     print/          PrintSheet (choose lists), PrintView (portal outside #root, shown only in @media print)
     staples/        StaplesSheet (add every starred product missing from the list)
     suggest/        SuggestionNote (the yellow slip: yes / not now / don't suggest)
-    archive/        FinishSheet (finish a trip → archive), ArchiveSheet (old notes, copy items back)
+    archive/        FinishSheet (trip summary), useFinishTrip (tear → archive), ArchiveSheet (old notes)
+    settings/       SettingsSheet (theme, text size, readable font, name + ink)
     account/        useAccount (signedOut → profile → household → ready), useSync (engine + realtime + presence),
                     AccountGate, SignInScreen, ProfileScreen (name + InkPicker), HouseholdScreen, FamilySheet
     add/            ConfirmItemsSheet ("מה הבנתי", shared by typing and voice), VoiceInput (mic + listening
@@ -54,7 +58,9 @@ src/
     list/           grouping, quantity steps and parsing, formatting, print pages
     db/             Dexie schema + repositories (items, lists, settings, memory, trips) + outbox: the ONLY code
                     that touches IndexedDB
-    platform/       web/native adapters: haptics, speech/, invite (?join= link), share, print; wakeLock later
+    platform/       web/native adapters: haptics, speech/, invite (?join= link), share, print, wakeLock,
+                    appearance (theme vars on <html>), motion (reduced motion)
+    theme/          themes (all colors, per theme), contrast (WCAG), text sizes
     suggest/        pure: purchases (record/undo/merge), autocomplete (frecency), due (median interval ×1.3),
                     staples
     ai/             refine.ts: the AI second opinion (Edge Function call, zod validation, timeout, local fallback)
@@ -125,7 +131,8 @@ npm run build && npx cap sync android && npx cap open android
 
 ## עיצוב: החלטות שננעלו בשלב 1
 - פונטים (OFL, דרך `@fontsource`, ב-`src/styles/fonts.css`): **Gveret Levin** לכתב יד, **Playpen Sans Hebrew** למספרים, **Rubik** לטקסט UI ול"כתב קריא".
-- כל הצבעים והמידות ב-`src/styles/tokens.css`. כל שורה בפתק בגובה `--line` בדיוק, כדי שהכתב יישב על השורות.
+- הצבעים של כל ערכה מוגדרים ב-`lib/theme/themes.ts`, ו-`applyTheme` מציב אותם כמשתני CSS על `<html>` (גם `data-theme`, `data-pattern`, `data-margin`, `data-tape`). `tokens.css` מחזיק את ערכי הקלאסי לצביעה הראשונה ואת המידות. ב-CSS משתמשים רק במשתנים (`--hairline`, `--tint-*`, `rgb(var(--shadow-rgb) / a)`), ובלי צבעים קשיחים. צבע חדש מוסיפים ל-`ThemeColors` בכל הערכות, והבדיקה מוודאת ניגודיות.
+- המידות ב-`src/styles/tokens.css`. כל שורה בפתק בגובה `--line` בדיוק, כדי שהכתב יישב על השורות.
 - כמות: המספר תמיד ב-`<bdi dir="ltr">`, אחרת "1½" מוצג כ-"½1" בתוך RTL (יש בדיקת e2e לזה).
 - Playwright מקומי מוצמד לגרסה 1.63.0, כדי להתאים לדפדפן המותקן בסביבה. לא לשדרג בנפרד.
 

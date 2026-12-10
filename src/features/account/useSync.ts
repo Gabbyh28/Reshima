@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import type { Services } from '../../lib/supabase/services';
 import { SyncEngine } from '../../lib/sync/engine';
 import { useSyncState } from '../../store/sync';
+import { useSettings } from '../list/useListData';
 
 /** Runs the sync engine and presence for as long as the household is open on screen. */
 export function useSync(services: Services, householdId: string, userId: string): void {
@@ -18,13 +19,22 @@ export function useSync(services: Services, householdId: string, userId: string)
       onStatus: setStatus,
     });
     engine.start();
-    const leavePresence = services.presence(householdId, { userId, shopping: false }, (online) =>
-      setOnline(online.map((entry) => entry.userId)),
-    );
     return () => {
       engine.stop();
-      leavePresence();
       reset();
     };
-  }, [services, householdId, userId, setStatus, setOnline, reset]);
+  }, [services, householdId, userId, setStatus, reset]);
+
+  // Presence: who has the note open, and who is at the store right now.
+  const shopping = (useSettings()?.shoppingListId ?? null) !== null;
+  useEffect(
+    () =>
+      services.presence(householdId, { userId, shopping }, (online) =>
+        setOnline(
+          online.map((entry) => entry.userId),
+          online.filter((entry) => entry.shopping).map((entry) => entry.userId),
+        ),
+      ),
+    [services, householdId, userId, shopping, setOnline],
+  );
 }

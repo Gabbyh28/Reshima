@@ -18,6 +18,13 @@ interface ListHeaderProps {
   onOpenFamily?: () => void;
   /** Shown under the date when changes are waiting for the network. */
   syncNote?: string | undefined;
+  /** "I'm at the store" on this phone. */
+  shopping: boolean;
+  onStartShopping: () => void;
+  onFinishShopping: () => void;
+  onExitShopping: () => void;
+  /** Other family members at the store right now. */
+  othersShopping: readonly string[];
 }
 
 const dateFormat = new Intl.DateTimeFormat('he-IL', {
@@ -38,6 +45,11 @@ export function ListHeader({
   members,
   onOpenFamily,
   syncNote,
+  shopping,
+  onStartShopping,
+  onFinishShopping,
+  onExitShopping,
+  othersShopping,
 }: ListHeaderProps) {
   const inks = (
     <ul className={styles.inks} aria-label={he.familyInks}>
@@ -51,7 +63,7 @@ export function ListHeader({
   );
 
   return (
-    <div className={styles.header}>
+    <div className={styles.header} data-shopping={shopping}>
       <div className={styles.titleRow}>
         <h1 className={styles.title}>{he.appName}</h1>
         {totalItems > 0 && (
@@ -89,6 +101,33 @@ export function ListHeader({
           {he.menu}
         </button>
       </div>
+
+      {shopping ? (
+        <div className={styles.shoppingBar}>
+          <p className={styles.shoppingNote}>{he.shoppingBanner}</p>
+          <button type="button" className={styles.done} onClick={onFinishShopping}>
+            {he.shoppingDone}
+          </button>
+          <button
+            type="button"
+            className={styles.exit}
+            aria-label={he.shoppingExitLabel}
+            onClick={onExitShopping}
+          >
+            {he.shoppingExit}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className={styles.startShopping} onClick={onStartShopping}>
+          {he.shoppingStart}
+        </button>
+      )}
+
+      {othersShopping.length > 0 && (
+        <p className={styles.othersShopping} role="status">
+          {he.othersShopping(othersShopping.join(he.and))}
+        </p>
+      )}
 
       {syncNote && (
         <p className={styles.syncNote} role="status">

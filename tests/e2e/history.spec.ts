@@ -91,7 +91,7 @@ test('staples, suggestions, autocomplete, finishing a trip and the archive', asy
   await expect(finish).toContainText('נקנו 3 מוצרים, ומוצר אחד היה חסר.');
   await settled(page);
   await page.screenshot({ path: testInfo.outputPath('finish.png') });
-  await finish.getByRole('button', { name: 'לסיים ולשמור בארכיון' }).click();
+  await finish.getByRole('button', { name: 'לתלוש את הדף ולשמור בארכיון' }).click();
   await expect(page.getByText('הפתק נשמר בארכיון')).toBeVisible();
   await expect(page.locator('li[data-status="bought"]')).toHaveCount(0);
 

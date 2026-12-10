@@ -23,7 +23,7 @@
   min-inline-size: 3rem;
   min-block-size: 2.6rem;
   padding-inline: 0.7rem;
-  border: 1.5px dashed rgb(0 0 0 / 0.2);
+  border: 1.5px dashed var(--hairline);
   border-radius: 999px 900px 999px 950px;
   font-family: var(--font-num);
   font-size: 0.95rem;
@@ -33,7 +33,7 @@
 .chip input:checked + span {
   border-style: solid;
   border-color: var(--ink-blue);
-  background: rgb(31 61 138 / 0.08);
+  background: var(--tint-accent);
   color: var(--ink-blue);
   font-weight: 500;
 }

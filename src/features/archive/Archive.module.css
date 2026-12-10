@@ -107,3 +107,27 @@
   font-size: 0.9rem;
   color: var(--ink-muted);
 }
+
+.summaryGroup {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--rule);
+}
+
+.summaryGroup[data-tone='bought'] {
+  border-color: var(--ink-green);
+}
+
+.summaryGroup[data-tone='missing'] {
+  border-color: var(--ink-red);
+}
+
+.summaryGroup[data-tone='missing'] .names {
+  color: var(--ink-red);
+}
+
+.names {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  line-height: 1.25;
+}

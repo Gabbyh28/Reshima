@@ -132,10 +132,8 @@ describe('the list screen', () => {
     const dialog = await screen.findByRole('dialog', { name: 'רשימה חדשה' });
     await user.type(within(dialog).getByLabelText('שם הרשימה'), 'חנות טבע');
     await user.click(within(dialog).getByRole('button', { name: 'יצירה' }));
-    expect(await screen.findByRole('button', { name: 'חנות טבע' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    const tab = await screen.findByRole('button', { name: 'חנות טבע' });
+    await waitFor(() => expect(tab).toHaveAttribute('aria-current', 'page'));
   });
 
   it('reorders departments to match the family supermarket', async () => {

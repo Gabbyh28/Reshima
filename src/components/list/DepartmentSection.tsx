@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { DepartmentGroup } from '../../lib/list/grouping';
 import type { Member } from '../../lib/types';
 import { normalizeName } from '../../lib/text/normalize';
+import { HandText } from '../common/HandText';
 import { he } from '../../strings/he';
 import { ItemRow, type ItemActions } from './ItemRow';
 import styles from './DepartmentSection.module.css';
@@ -15,6 +16,8 @@ interface DepartmentSectionProps {
   actions: ItemActions;
   /** Normalized names of the household's staples. */
   staples?: ReadonlySet<string>;
+  /** Shopping mode: what was bought fades out and folds into one line. */
+  shopping?: boolean;
 }
 
 export function DepartmentSection({
@@ -24,11 +27,16 @@ export function DepartmentSection({
   onToggleCollapsed,
   actions,
   staples,
+  shopping = false,
 }: DepartmentSectionProps) {
+  const [showBought, setShowBought] = useState(false);
   const headingId = useId();
   const listId = useId();
   const label = he.departments[group.department];
   const remaining = group.items.filter((item) => item.status !== 'bought').length;
+  const boughtCount = group.items.length - remaining;
+  const folded = shopping && !showBought;
+  const visible = folded ? group.items.filter((item) => item.status !== 'bought') : group.items;
 
   return (
     <section className={styles.section} aria-labelledby={headingId}>
@@ -81,7 +89,7 @@ export function DepartmentSection({
             transition={{ duration: 0.22, ease: 'easeInOut' }}
           >
             <AnimatePresence initial={false}>
-              {group.items.map((item) => (
+              {visible.map((item) => (
                 <ItemRow
                   key={item.id}
                   item={item}
@@ -91,6 +99,19 @@ export function DepartmentSection({
                 />
               ))}
             </AnimatePresence>
+            {shopping && boughtCount > 0 && (
+              <li className={styles.foldedRow}>
+                <button
+                  type="button"
+                  className={styles.folded}
+                  aria-expanded={showBought}
+                  aria-label={showBought ? he.boughtHide : he.boughtFoldedLabel(label, boughtCount)}
+                  onClick={() => setShowBought((v) => !v)}
+                >
+                  <HandText text={he.boughtFolded(boughtCount)} />
+                </button>
+              </li>
+            )}
           </motion.ul>
         )}
       </AnimatePresence>

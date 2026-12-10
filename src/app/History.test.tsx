@@ -153,7 +153,7 @@ describe('finishing a trip and the archive', () => {
     await openMenu(user, 'סיום קנייה');
     const finish = await screen.findByRole('dialog', { name: 'סיום קנייה' });
     expect(finish).toHaveTextContent('נקנה מוצר אחד, ומוצר אחד היה חסר.');
-    await user.click(within(finish).getByRole('button', { name: 'לסיים ולשמור בארכיון' }));
+    await user.click(within(finish).getByRole('button', { name: 'לתלוש את הדף ולשמור בארכיון' }));
     expect(await screen.findByText('הפתק נשמר בארכיון')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('button', { name: /^חלב/ })).toBeNull());
     expect((await db.items.toArray()).map((i) => [i.name, i.status])).toEqual([['אורז', 'toBuy']]);

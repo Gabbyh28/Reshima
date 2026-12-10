@@ -17,10 +17,14 @@ type Sheet =
   | { kind: 'print' }
   | { kind: 'staples' }
   | { kind: 'finish' }
-  | { kind: 'archive' };
+  | { kind: 'archive' }
+  | { kind: 'settings' };
 
 interface UiState {
   sheet: Sheet;
+  /** The note is being torn off at the end of a shopping trip. */
+  tearing: boolean;
+  setTearing: (tearing: boolean) => void;
   snackbar: SnackbarState | null;
   openSheet: (sheet: Sheet) => void;
   closeSheet: () => void;
@@ -33,6 +37,8 @@ let snackbarSeq = 0;
 /** Transient UI state only. Anything that must survive a reload lives in the database. */
 export const useUi = create<UiState>()((set) => ({
   sheet: { kind: 'none' },
+  tearing: false,
+  setTearing: (tearing) => set({ tearing }),
   snackbar: null,
   openSheet: (sheet) => set({ sheet }),
   closeSheet: () => set({ sheet: { kind: 'none' } }),

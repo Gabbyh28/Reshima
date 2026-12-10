@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
+import { keepScreenOn } from '../../lib/platform/wakeLock';
 import { Snackbar } from '../../components/common/Snackbar';
 import { DepartmentSection } from '../../components/list/DepartmentSection';
 import { PaperSheet } from '../../components/paper/PaperSheet';
@@ -6,7 +7,8 @@ import { setSetting, toggleCollapsed } from '../../lib/db/settings';
 import type { DepartmentId } from '../../lib/departments/departments';
 import { groupByDepartment } from '../../lib/list/grouping';
 import type { Settings } from '../../lib/db/settings';
-import type { ShoppingList } from '../../lib/types';
+import type { InkId, ShoppingList } from '../../lib/types';
+import { SettingsSheet } from '../settings/SettingsSheet';
 import { useUi } from '../../store/ui';
 import { Composer } from './Composer';
 import { EmptyNote } from './EmptyNote';
@@ -20,6 +22,7 @@ import { useListItems, useMembers, useProductMemory } from './useListData';
 import { StaplesSheet } from '../staples/StaplesSheet';
 import { SuggestionNote } from '../suggest/SuggestionNote';
 import { FinishSheet } from '../archive/FinishSheet';
+import { useFinishTrip } from '../archive/useFinishTrip';
 import { ArchiveSheet } from '../archive/ArchiveSheet';
 import { splitStaples } from '../../lib/suggest/staples';
 import { normalizeName } from '../../lib/text/normalize';
@@ -40,6 +43,8 @@ interface ListScreenProps {
   synced?: boolean;
   /** Synced mode: signing out is offered in the menu. */
   onSignOut?: (() => void) | undefined;
+  /** Synced mode: name and ink are saved to the household profile. */
+  onSaveProfile?: ((name: string, ink: InkId) => Promise<boolean>) | undefined;
 }
 
 export function ListScreen({
@@ -48,6 +53,7 @@ export function ListScreen({
   settings,
   synced = false,
   onSignOut,
+  onSaveProfile,
 }: ListScreenProps) {
   const items = useListItems(activeList.id);
   const actions = useItemActions();
@@ -59,6 +65,13 @@ export function ListScreen({
       new Map([[settings.me.id, settings.me], ...(household ?? []).map((m) => [m.id, m] as const)]),
     [settings.me, household],
   );
+  const shopping = settings.shoppingListId !== null;
+  const trip = useFinishTrip(activeList.id, settings.me.id);
+  useEffect(() => (shopping ? keepScreenOn() : undefined), [shopping]);
+  const shoppingIds = useSyncState((s) => s.shopping);
+  const othersShopping = shoppingIds
+    .filter((id) => id !== settings.me.id)
+    .map((id) => members.get(id)?.name ?? he.someone);
   const syncStatus = useSyncState((s) => s.status);
   const pending = useSyncState((s) => s.pending);
   const syncNote = synced && syncStatus === 'offline' ? he.syncOffline(pending) : undefined;
@@ -88,6 +101,8 @@ export function ListScreen({
   return (
     <main className={styles.screen}>
       <PaperSheet
+        tearing={trip.tearing}
+        onTorn={trip.onTorn}
         header={
           <ListHeader
             lists={lists}
@@ -101,6 +116,11 @@ export function ListScreen({
             members={[...members.values()]}
             {...(synced ? { onOpenFamily: () => openSheet({ kind: 'family' }) } : {})}
             syncNote={syncNote}
+            shopping={shopping}
+            onStartShopping={() => void setSetting('shoppingListId', activeList.id)}
+            onFinishShopping={() => openSheet({ kind: 'finish' })}
+            onExitShopping={() => void setSetting('shoppingListId', null)}
+            othersShopping={othersShopping}
           />
         }
       >
@@ -124,6 +144,7 @@ export function ListScreen({
             onToggleCollapsed={() => void toggleCollapsed(group.department)}
             actions={actions}
             staples={staples}
+            shopping={shopping}
           />
         ))}
       </PaperSheet>
@@ -138,8 +159,9 @@ export function ListScreen({
       )}
       <NewListSheet />
       <MenuSheet onSignOut={onSignOut} />
+      <SettingsSheet settings={settings} onSaveProfile={onSaveProfile} />
       <StaplesSheet listId={activeList.id} addedBy={settings.me.id} onAdded={revealDepartments} />
-      <FinishSheet listId={activeList.id} finishedBy={settings.me.id} items={items ?? []} />
+      <FinishSheet items={items ?? []} onFinish={trip.start} />
       <ArchiveSheet
         listId={activeList.id}
         addedBy={settings.me.id}

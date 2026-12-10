@@ -36,6 +36,10 @@ npm run dev        # http://localhost:5173
 
 ![הצעה חכמה וקבועים](docs/screenshots/stage6-suggestion.png)
 
+| קלאסי | משבצות | פתק צהוב | קרפט לילה | לוח גיר |
+|---|---|---|---|---|
+| ![](docs/screenshots/stage7-theme-classic.png) | ![](docs/screenshots/stage7-theme-grid.png) | ![](docs/screenshots/stage7-theme-sticky.png) | ![](docs/screenshots/stage7-theme-kraft.png) | ![](docs/screenshots/stage7-theme-chalk.png) |
+
 ## הוספה בקול ושכבת ה-AI
 
 - הקול משתמש ב-Web Speech API (עברית). הוא עובד ב-Chrome, ב-Edge וב-Safari, ודורש רשת והרשאת מיקרופון. בדפדפן שלא תומך מוצגת הודעה, ואפשר להקליד.

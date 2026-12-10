@@ -16,9 +16,9 @@
   padding-block: 0.4rem;
   padding-inline: 1.1rem 0.5rem;
   border-radius: 10px;
-  background: #2d2a26;
-  color: #fbf7ea;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  background: var(--toast);
+  color: var(--toast-ink);
+  box-shadow: 0 6px 18px rgb(var(--shadow-rgb) / 0.3);
   pointer-events: auto;
   animation: pop 180ms ease-out;
 }
@@ -29,7 +29,7 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #ffd98a;
+  color: var(--toast-action);
   font-weight: 500;
   cursor: pointer;
 }

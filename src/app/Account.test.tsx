@@ -221,4 +221,38 @@ describe('the family sheet', () => {
     await waitFor(() => expect(account.signOut).toHaveBeenCalled());
     expect(await screen.findByRole('button', { name: 'שלחו לי קישור כניסה' })).toBeInTheDocument();
   });
+
+  it('shows who is at the store, and saves a new ink to the profile', async () => {
+    const DAD = '44444444-4444-4444-8444-444444444444';
+    const fake = fakeServices({ signedIn: true, profile: { ...named('אמא'), household_id: HOME } });
+    fake.server.write('profiles', DAD, {
+      id: DAD,
+      display_name: 'אבא',
+      ink_color: 'green',
+      household_id: HOME,
+    });
+    const seen: { userId: string; shopping: boolean }[] = [];
+    fake.services.presence = (_household, me, onChange) => {
+      seen.push(me);
+      onChange([me, { userId: DAD, shopping: true }]);
+      return () => undefined;
+    };
+    const user = userEvent.setup();
+    render(<App services={fake.services} />);
+    expect(await screen.findByText('אבא בסופר עכשיו 🛒')).toBeInTheDocument();
+
+    // Going to the store myself tells the others.
+    await user.click(screen.getByRole('button', { name: 'אני בסופר 🛒' }));
+    await waitFor(() => expect(seen.at(-1)).toEqual({ userId: USER, shopping: true }));
+
+    await user.click(screen.getByRole('button', { name: 'תפריט' }));
+    await user.click(await screen.findByRole('button', { name: 'הגדרות ועיצוב' }));
+    const sheet = await screen.findByRole('dialog', { name: 'הגדרות ועיצוב' });
+    await user.click(within(sheet).getByRole('radio', { name: 'סגול' }));
+    await user.click(within(sheet).getByRole('button', { name: 'שמירה' }));
+    await waitFor(() =>
+      expect(fake.account.saveProfile).toHaveBeenCalledWith(USER, 'אמא', 'purple', true),
+    );
+    expect(await screen.findByText('נשמר')).toBeInTheDocument();
+  });
 });

@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getSetting, setSetting } from '../../lib/db/settings';
+import { getSetting, saveMe, setSetting } from '../../lib/db/settings';
 import { clearJoinCode } from '../../lib/platform/invite';
 import { AccountError, type AccountErrorCode, type Profile } from '../../lib/supabase/account';
 import type { Services } from '../../lib/supabase/services';
@@ -118,6 +118,14 @@ export function useAccount(services: Services) {
       else setState({ phase: 'household', userId, profile });
     });
 
+  /** Settings: a new name or ink for someone already in a household. */
+  const updateProfile = (name: string, ink: InkId) =>
+    run(async () => {
+      if (state.phase !== 'ready') return;
+      await account.saveProfile(state.userId, name, ink, true);
+      await saveMe({ id: state.userId, name: name.trim(), ink: inkCss(ink) });
+    });
+
   const createHousehold = () =>
     run(async () => {
       if (state.phase !== 'household') return;
@@ -159,6 +167,7 @@ export function useAccount(services: Services) {
     error,
     clearError: () => setError(null),
     saveProfile,
+    updateProfile,
     createHousehold,
     joinHousehold,
     leaveHousehold,

@@ -7,6 +7,7 @@ import type { Member } from '../types';
 import { db } from './db';
 import { enqueue } from './outbox';
 import type { SyncTable } from '../sync/remote';
+import type { TextSize, ThemeId } from '../theme/themes';
 
 /** Every setting with its type and default. Add new settings here. */
 export interface Settings {
@@ -18,6 +19,13 @@ export interface Settings {
   householdId: string | null;
   /** Server `updated_at` of the newest row pulled, per table (the catch-up cursor). */
   syncCursors: Partial<Record<SyncTable, string>>;
+  /** How the note looks on this device; "auto" switches to night paper with the system. */
+  theme: ThemeId | 'auto';
+  textSize: TextSize;
+  /** Plain letters instead of handwriting. */
+  readableFont: boolean;
+  /** The list this device is shopping from ("I'm at the store"), or null. */
+  shoppingListId: string | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,6 +35,10 @@ export const DEFAULT_SETTINGS: Settings = {
   me: { id: 'me', name: 'אני', ink: 'var(--ink-blue)' },
   householdId: null,
   syncCursors: {},
+  theme: 'auto',
+  textSize: 'normal',
+  readableFont: false,
+  shoppingListId: null,
 };
 
 /** The family's department order is shared through the household. */
@@ -64,5 +76,13 @@ export async function toggleCollapsed(department: DepartmentId): Promise<void> {
         ? collapsed.filter((d) => d !== department)
         : [...collapsed, department],
     );
+  });
+}
+
+/** My name and ink on this device (and in the members list, so my items repaint at once). */
+export async function saveMe(me: Member): Promise<void> {
+  await db.transaction('rw', db.settings, db.members, async () => {
+    await setSetting('me', me);
+    if (await db.members.get(me.id)) await db.members.put(me);
   });
 }

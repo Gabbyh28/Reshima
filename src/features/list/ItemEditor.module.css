@@ -58,7 +58,7 @@
 .quickChip {
   min-inline-size: 2.75rem;
   min-block-size: 2.6rem;
-  border: 1.5px dashed rgb(0 0 0 / 0.2);
+  border: 1.5px dashed var(--hairline);
   border-radius: 999px;
   background: transparent;
   font-family: var(--font-num);
@@ -96,7 +96,7 @@
   display: grid;
   place-items: center;
   min-block-size: var(--tap);
-  border: 1.5px solid rgb(0 0 0 / 0.15);
+  border: 1.5px solid var(--hairline);
   border-radius: 12px;
   font-family: var(--font-hand);
   font-size: 1.45rem;
@@ -104,13 +104,13 @@
 
 .segment input:checked + span {
   border-color: var(--ink-blue);
-  background: rgb(31 61 138 / 0.08);
+  background: var(--tint-accent);
   color: var(--ink-blue);
 }
 
 .segment[data-status='missing'] input:checked + span {
   border-color: var(--ink-red);
-  background: rgb(184 31 40 / 0.07);
+  background: var(--tint-danger);
   color: var(--ink-red);
 }
 

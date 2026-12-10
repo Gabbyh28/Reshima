@@ -6,8 +6,10 @@ interface SyncState {
   pending: number;
   /** Household members with the app open right now (user ids). */
   online: string[];
+  /** Of those, the ones in "I'm at the store" mode. */
+  shopping: string[];
   setStatus: (status: SyncStatus, pending: number) => void;
-  setOnline: (online: string[]) => void;
+  setOnline: (online: string[], shopping?: string[]) => void;
   reset: () => void;
 }
 
@@ -16,7 +18,8 @@ export const useSyncState = create<SyncState>()((set) => ({
   status: 'off',
   pending: 0,
   online: [],
+  shopping: [],
   setStatus: (status, pending) => set({ status, pending }),
-  setOnline: (online) => set({ online }),
-  reset: () => set({ status: 'off', pending: 0, online: [] }),
+  setOnline: (online, shopping = []) => set({ online, shopping }),
+  reset: () => set({ status: 'off', pending: 0, online: [], shopping: [] }),
 }));

@@ -94,6 +94,15 @@ export function MenuSheet({ onSignOut }: MenuSheetProps) {
             {he.departmentOrder}
           </button>
         </li>
+        <li>
+          <button
+            type="button"
+            className={styles.entry}
+            onClick={() => openSheet({ kind: 'settings' })}
+          >
+            {he.settingsMenu}
+          </button>
+        </li>
         {onSignOut && (
           <>
             <li>

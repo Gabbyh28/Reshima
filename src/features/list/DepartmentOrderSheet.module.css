@@ -22,7 +22,7 @@
 .item[data-dragging='true'] {
   position: relative;
   z-index: 1;
-  box-shadow: 0 6px 16px rgb(40 30 10 / 0.2);
+  box-shadow: 0 6px 16px rgb(var(--shadow-rgb) / 0.25);
   rotate: -1deg;
 }
 

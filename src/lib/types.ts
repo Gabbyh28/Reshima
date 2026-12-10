@@ -18,6 +18,12 @@ export type InkId = (typeof INK_IDS)[number];
 
 export const inkCss = (ink: InkId) => `var(--ink-${ink})`;
 
+/** The ink id back from its CSS value ("var(--ink-green)" → "green"). */
+export function inkFromCss(css: string): InkId {
+  const id = /^var\(--ink-([a-z]+)\)$/.exec(css)?.[1];
+  return INK_IDS.find((ink) => ink === id) ?? 'blue';
+}
+
 export interface Member {
   id: string;
   name: string;

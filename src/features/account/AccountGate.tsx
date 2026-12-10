@@ -43,7 +43,11 @@ interface SyncedNoteProps {
 function SyncedNote({ services, controller, householdId, userId }: SyncedNoteProps) {
   useSync(services, householdId, userId);
   return (
-    <NoteApp synced onSignOut={() => void controller.signOut()}>
+    <NoteApp
+      synced
+      onSignOut={() => void controller.signOut()}
+      onSaveProfile={controller.updateProfile}
+    >
       <FamilySheet services={services} controller={controller} userId={userId} />
     </NoteApp>
   );

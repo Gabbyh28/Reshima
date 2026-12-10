@@ -18,7 +18,7 @@ body {
   background-color: var(--desk);
   /* Soft desk surface with a faint grain. */
   background-image:
-    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(ellipse at 50% 0%, var(--desk-glow), transparent 60%),
     url('/textures/grain.svg');
   background-attachment: fixed;
 }
@@ -84,13 +84,13 @@ button {
 
 .btn-secondary {
   background: transparent;
-  border-color: rgb(0 0 0 / 0.15);
+  border-color: var(--hairline);
   color: var(--ink-heading);
 }
 
 .btn-danger {
   background: transparent;
-  border-color: rgb(184 31 40 / 0.35);
+  border-color: color-mix(in srgb, var(--ink-red) 35%, transparent);
   color: var(--ink-red);
 }
 

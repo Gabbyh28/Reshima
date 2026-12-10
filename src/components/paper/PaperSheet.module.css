@@ -45,3 +45,127 @@
     var(--rule) calc(var(--line) - 1px) var(--line)
   );
 }
+
+/* ---------------------------------------------------------------- themes (lib/theme/themes.ts) */
+
+/* Squared notebook paper: half-line squares, so writing still sits on every other line. */
+:global(:root[data-pattern='grid']) .ruled {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--line) / 2 - 1px),
+      var(--rule) calc(var(--line) / 2 - 1px) calc(var(--line) / 2)
+    ),
+    repeating-linear-gradient(
+      to left,
+      transparent 0 calc(var(--line) / 2 - 1px),
+      var(--rule) calc(var(--line) / 2 - 1px) calc(var(--line) / 2)
+    );
+}
+
+:global(:root[data-pattern='grid']) .header {
+  background-image: repeating-linear-gradient(
+    to left,
+    transparent 0 calc(var(--line) / 2 - 1px),
+    var(--rule) calc(var(--line) / 2 - 1px) calc(var(--line) / 2)
+  );
+}
+
+:global(:root[data-pattern='plain']) .ruled {
+  background-image: none;
+}
+
+:global(:root[data-margin='false']) .sheet::before {
+  display: none;
+}
+
+/* Without a margin line, the writing needs no room for it. */
+:global(:root[data-margin='false']) .header,
+:global(:root[data-margin='false']) .ruled {
+  padding-inline-start: 1.25rem;
+}
+
+:global(:root[data-tape='false']) .tape {
+  display: none;
+}
+
+/* A sticky note: square corners, a lifted bottom corner and no tilt to speak of. */
+:global(:root[data-theme='sticky']) .sheet {
+  border-radius: 0;
+  rotate: 0.6deg;
+  background-image:
+    url('/textures/paper.svg'), linear-gradient(175deg, transparent 75%, var(--paper-shade));
+}
+
+:global(:root[data-theme='sticky']) .sheet::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: 3rem;
+  block-size: 3rem;
+  background: linear-gradient(
+    to top left,
+    transparent 50%,
+    var(--paper-shade) 50%,
+    color-mix(in srgb, var(--paper-shade) 70%, black) 100%
+  );
+  pointer-events: none;
+}
+
+/* A chalkboard in a wooden frame, with chalk dust at the bottom. */
+:global(:root[data-theme='chalk']) .sheet {
+  border: 0.6rem solid var(--desk-shade);
+  border-radius: 6px;
+  rotate: 0deg;
+  background-image:
+    url('/textures/paper.svg'),
+    radial-gradient(ellipse at 50% 100%, rgb(255 255 255 / 0.08), transparent 60%);
+}
+
+/* ---------------------------------------------------------------- tearing the sheet off the pad */
+
+/*
+ * End of a trip: a ragged edge rips across the top (the tape stays behind), then the sheet tilts
+ * and falls away. The next sheet rises in its place.
+ */
+.sheet[data-tearing='true'] {
+  animation: tear 900ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  pointer-events: none;
+}
+
+.sheet[data-tearing='true'] .tape {
+  visibility: hidden;
+}
+
+@keyframes tear {
+  0% {
+    clip-path: polygon(0 0, 25% 0, 50% 0, 75% 0, 100% 0, 100% 100%, 0 100%);
+    translate: 0 0;
+    rotate: -0.5deg;
+  }
+
+  25% {
+    clip-path: polygon(0 1.2%, 25% 0.2%, 50% 1.4%, 75% 0.3%, 100% 1.1%, 100% 100%, 0 100%);
+    translate: 0 0.4rem;
+    rotate: 1.5deg;
+  }
+
+  100% {
+    clip-path: polygon(0 1.2%, 25% 0.2%, 50% 1.4%, 75% 0.3%, 100% 1.1%, 100% 100%, 0 100%);
+    translate: -8% 110vh;
+    rotate: 14deg;
+    opacity: 0.4;
+  }
+}
+
+.sheet:not([data-tearing='true']) {
+  animation: fresh 350ms ease-out;
+}
+
+@keyframes fresh {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}

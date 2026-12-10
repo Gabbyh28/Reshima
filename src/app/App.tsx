@@ -4,6 +4,7 @@ import { takeJoinCodeFromUrl } from '../lib/platform/invite';
 import { supabaseConfig } from '../lib/supabase/config';
 import type { Services } from '../lib/supabase/services';
 import { Loading, NoteApp } from './NoteApp';
+import { useAppearance } from './useAppearance';
 
 interface AppProps {
   /** For tests. By default: Supabase when `.env` configures it, otherwise local-only. */
@@ -17,6 +18,7 @@ async function loadServices(): Promise<Services | null> {
 }
 
 export function App({ services: injected }: AppProps) {
+  useAppearance();
   const [synced] = useState(() => {
     takeJoinCodeFromUrl();
     return injected !== undefined ? injected !== null : supabaseConfig() !== undefined;

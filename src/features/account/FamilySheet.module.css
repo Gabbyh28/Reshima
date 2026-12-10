@@ -37,7 +37,7 @@
   margin-inline-start: auto;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: rgb(29 94 58 / 0.12);
+  background: var(--tint-success);
   font-family: var(--font-ui);
   font-size: 0.8rem;
   color: var(--ink-green);
