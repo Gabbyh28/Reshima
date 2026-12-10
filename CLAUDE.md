@@ -14,7 +14,10 @@
 - **רשימות:** כמה רשימות (סופר, פארם, שוק), והרשימה הראשית היא ברירת המחדל.
 - **פריט:** שם + כמות + יחידה (`יח'`, `ק"ג`, `גרם`, `ליטר`, `חבילה`, `מגש`). שינוי כמות ב-+/- או בלחיצה על הכמות.
 - **מחלקות (בסדר ברירת המחדל):** ירקות ופירות, מוצרי חלב, בשר ועוף, דגים, מאפים ולחם, יבשים, שימורים, קפואים, משקאות, חטיפים ומתוקים, ניקיון, היגיינה ופארם, תינוקות, חיות מחמד, אחר. המחלקה מזוהה אוטומטית ממילון, ותיקון ידני נזכר לפעם הבאה. אפשר לקפל מחלקות ולשנות את סדרן.
-- **מצבי פריט:** `toBuy` (כתב רגיל), `bought` (קו עט מונפש, הפריט יורד לתחתית המחלקה, הקשה נוספת מבטלת), `missing` (החלקה או לחיצה ארוכה: דיו אדום וסימון בכתב יד. עובר אוטומטית לפתק הבא בסיום קנייה).
+- **מצבי פריט:** `toBuy` (כתב רגיל), `bought` (קו עט מונפש, הפריט יורד לתחתית המחלקה, הקשה נוספת מבטלת), `missing` (החלקה ימינה או לחיצה ארוכה: דיו אדום וסימון בכתב יד. עובר אוטומטית לפתק הבא בסיום קנייה).
+- **מחיקה:** החלקה שמאלה (עם "ביטול" ב-snackbar), או ממסך העריכה (הקשה על הכמות). כיווני ההחלקה פיזיים בכוונה, כמו בכל טלפון.
+- **תפריט** (כפתור "תפריט" בכותרת): הדפסה, סידור המחלקות, ובמצב מסונכרן גם המשפחה ויציאה מהחשבון (עם אישור, ואזהרה אם יש שינויים שלא נשלחו).
+- **הדפסה:** דף A4 לבן, שתי עמודות, כותרת לכל מחלקה, משבצת לסימון ליד כל מוצר, ושורות ריקות בסוף. בוחרים רשימות, ואם להדפיס גם מה שנקנה.
 - **מיזוג כפילויות:** אם המוצר כבר ברשימה, מציעים להגדיל כמות במקום להוסיף שורה.
 - **מנתח עברית (לב האפליקציה):** משפט חופשי מתפרק לשורות של מוצר + כמות + יחידה. מבין מספרים במילים בזכר ובנקבה (עד עשרים), חצי, קילו וחצי, זוג וספרות. מפרידים: "ו", פסיק, "גם", "ועוד". ממיר ליחיד ("מלפפונים" → מלפפון, "עגבניות" נשאר). אותו מנתח משמש לקול ולהקלדה. שכבה שנייה: Claude דרך Edge Function, רק במקרים עמומים ורק כשיש רשת. תמיד מוצג מסך אישור לפני ההוספה.
 - **קול:** Web Speech API (`he-IL`) באתר, ופלאגין נייטיבי באנדרואיד.
@@ -35,7 +38,8 @@ src/
     common/         Sheet (native <dialog>), Snackbar
   features/         screens + their hooks
     list/           ListScreen, ListHeader (tabs), Composer (live parse preview), ItemEditor,
-                    DepartmentOrderSheet (lazy), NewListSheet, EmptyNote, useListData, useItemActions
+                    DepartmentOrderSheet (lazy), NewListSheet, MenuSheet, EmptyNote, useListData, useItemActions
+    print/          PrintSheet (choose lists), PrintView (portal outside #root, shown only in @media print)
     account/        useAccount (signedOut → profile → household → ready), useSync (engine + realtime + presence),
                     AccountGate, SignInScreen, ProfileScreen (name + InkPicker), HouseholdScreen, FamilySheet
     add/            ConfirmItemsSheet ("מה הבנתי", shared by typing and voice), VoiceInput (mic + listening
@@ -44,9 +48,9 @@ src/
   lib/              pure TypeScript, no React
     text/           normalizeName / cleanName
     departments/    ids and default order, dictionary, classifyProduct
-    list/           grouping, quantity steps and parsing, formatting
+    list/           grouping, quantity steps and parsing, formatting, print pages
     db/             Dexie schema + repositories (items, lists, settings) + outbox: the ONLY code that touches IndexedDB
-    platform/       web/native adapters: haptics, speech/, invite (?join= link), share; wakeLock later
+    platform/       web/native adapters: haptics, speech/, invite (?join= link), share, print; wakeLock later
     ai/             refine.ts: the AI second opinion (Edge Function call, zod validation, timeout, local fallback)
     parser/         Hebrew free-text parser (see below)
     sync/           backend-agnostic: rows (zod + mappers), push, merge, pull, adopt, SyncEngine; Remote interface
@@ -84,7 +88,8 @@ android/            (stage 8) created by Capacitor
 - **אנימציה רק על שינוי:** שורה מזהה שינוי סטטוס בעזרת state של "הסטטוס הקודם", לא ב-ref, כדי לא לשבור את כללי ה-lint של react-hooks. מכיוון שסידור מחדש מזיז אלמנטים ב-DOM ומפעיל מחדש אנימציות CSS, אנימציה חד-פעמית נכבית ב-`onAnimationEnd`.
 - **סנכרון:** Dexie הוא מקור האמת. כל כתיבה ב-`lib/db` מוסיפה פעולה ל-`outbox` באותה טרנזקציה (רק כשיש בית). כמות משתנה תמיד כ-delta (`addToQuantity` ← `increment_qty`), לא כערך מוחלט. שורות מהשרת עוברות `mergeRows`, ששומר על שינויים מקומיים שעוד לא נדחפו. טבלה או עמודה חדשה: migration, אחר כך `npm run db:types`, ואז schema ב-`sync/rows.ts`.
 - **השרת לא סומך על הלקוח:** `updated_at`, `added_by` ו-`household_id` נקבעים בטריגרים. בית, הזמנה והצטרפות רק דרך RPC.
-- **בדיקות:** `resetDb()` ב-`beforeEach`. Testing Library מנרמל רווחים (גם nbsp), ולכן מחפשים טקסט עם רווח רגיל.
+- **Sheet פותח Sheet:** פשוט קוראים ל-`openSheet` עם הסוג החדש. `Sheet` מדווח `onClose` רק על סגירה של המשתמש, ולא על סגירה בגלל ש-`open` הפך ל-false.
+- **בדיקות:** ה-`.env` לא משפיע על הבדיקות (vitest ו-`npm run e2e` מאפסים את משתני Supabase). `resetDb()` ב-`beforeEach`. Testing Library מנרמל רווחים (גם nbsp), ולכן מחפשים טקסט עם רווח רגיל.
 
 ## פקודות
 ```bash

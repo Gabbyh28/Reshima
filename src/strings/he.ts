@@ -43,6 +43,7 @@ export const he = {
   cancel: 'ביטול',
   delete: 'מחיקה',
   deleted: (name: string) => `${name} נמחק`,
+  swipeDelete: 'מחיקה',
   undo: 'ביטול',
   invalidQuantity: 'כמות צריכה להיות מספר גדול מאפס',
   nameRequired: 'צריך לכתוב שם',
@@ -50,6 +51,19 @@ export const he = {
   duplicateBody: (name: string, current: string) => `${name} כבר כתוב בפתק (${current}).`,
   duplicateIncrease: (total: string) => `להגדיל ל-${total}`,
   duplicateAddAnyway: 'להוסיף שורה נפרדת',
+  menu: 'תפריט',
+  print: 'הדפסה',
+  printTitle: 'הדפסת רשימה',
+  printHint: 'דף לבן וחסכוני בדיו, עם משבצת לסימון ליד כל מוצר.',
+  printLists: 'אילו רשימות להדפיס?',
+  printListOption: (name: string, count: number) =>
+    count === 1 ? `${name} (מוצר אחד)` : `${name} (${count} מוצרים)`,
+  printIncludeBought: 'להדפיס גם מה שכבר נקנה',
+  printNothing: 'אין מה להדפיס ברשימות שנבחרו.',
+  printAction: 'להדפיס',
+  printCount: (count: number) => (count === 1 ? 'מוצר אחד' : `${count} מוצרים`),
+  printMissing: 'לא היה בפעם הקודמת',
+  printNotes: 'עוד דברים:',
   departmentOrder: 'סידור המחלקות',
   departmentOrderHint: 'גוררים לפי הסדר שבו עוברים בסופר',
   moveUp: (department: string) => `להזיז את ${department} למעלה`,
@@ -133,6 +147,11 @@ export const he = {
   leaveHousehold: 'לעזוב את הבית',
   leaveConfirm: 'לעזוב? הרשימות יימחקו מהטלפון הזה (אצל שאר המשפחה הן נשארות).',
   signOut: 'יציאה מהחשבון',
+  signOutConfirm: 'לצאת? הרשימות נשמרות, ויחכו כאן כשתתחברו שוב.',
+  signOutPending: (pending: number) =>
+    pending === 1
+      ? 'שימו לב: שינוי אחד עוד לא נשלח (אין רשת), והוא יאבד.'
+      : `שימו לב: ${pending} שינויים עוד לא נשלחו (אין רשת), והם יאבדו.`,
   syncOffline: (pending: number) =>
     pending === 0
       ? 'אין רשת'

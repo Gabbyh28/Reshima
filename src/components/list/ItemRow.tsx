@@ -12,6 +12,7 @@ export interface ItemActions {
   toggleMissing: (item: Item) => void;
   step: (item: Item, direction: 1 | -1) => void;
   edit: (item: Item, focus: 'name' | 'quantity') => void;
+  remove: (item: Item) => void;
 }
 
 interface ItemRowProps {
@@ -27,7 +28,8 @@ const MS_PER_LETTER = 55;
 export function ItemRow({ item, author, actions }: ItemRowProps) {
   const { offset, swiping, consumeClick, handlers } = useItemGestures({
     onLongPress: () => actions.toggleMissing(item),
-    onSwipe: () => actions.toggleMissing(item),
+    onSwipe: (direction) =>
+      direction === 'left' ? actions.remove(item) : actions.toggleMissing(item),
   });
 
   // A tap shows the pen strike at once; the saved status follows when the stroke is done.
@@ -57,7 +59,7 @@ export function ItemRow({ item, author, actions }: ItemRowProps) {
   const [isFresh, setIsFresh] = useState(
     () => Date.now() - Math.max(item.createdAt, item.arrivedAt ?? 0) < FRESH_MS,
   );
-  const swipeLabel = status === 'missing' ? he.statuses.toBuy : he.statuses.missing;
+  const missingLabel = status === 'missing' ? he.statuses.toBuy : he.statuses.missing;
 
   const style = {
     '--ink': author?.ink ?? 'var(--ink-black)',
@@ -78,9 +80,10 @@ export function ItemRow({ item, author, actions }: ItemRowProps) {
       style={style}
       {...handlers}
     >
+      {/* The row slides away from the hint: left uncovers the right edge, and vice versa. */}
       <span className={styles.swipeHint} aria-hidden="true">
-        <span>{swipeLabel}</span>
-        <span>{swipeLabel}</span>
+        {offset < 0 && <span className={styles.deleteHint}>{he.swipeDelete}</span>}
+        {offset > 0 && <span className={styles.missingHint}>{missingLabel}</span>}
       </span>
       <div className={styles.content}>
         <button

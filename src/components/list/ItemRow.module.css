@@ -39,6 +39,18 @@
   pointer-events: none;
 }
 
+/*
+ * Physical sides on purpose (an allowed exception to logical properties): a hint sits on the edge
+ * that the finger uncovers. A left swipe uncovers the right edge, a right swipe the left edge.
+ */
+.deleteHint {
+  margin-left: auto;
+}
+
+.missingHint {
+  margin-right: auto;
+}
+
 .toggle {
   display: flex;
   flex: 1;

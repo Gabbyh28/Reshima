@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../lib/db/db';
 import { resetDb } from '../test/db';
@@ -147,7 +147,12 @@ describe('the list screen', () => {
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     expect(headings()).toEqual(['ירקות ופירות', 'מוצרי חלב']);
 
-    await user.click(screen.getByRole('button', { name: 'סידור המחלקות' }));
+    await user.click(screen.getByRole('button', { name: 'תפריט' }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'תפריט' })).getByRole('button', {
+        name: 'סידור המחלקות',
+      }),
+    );
     const dialog = await screen.findByRole('dialog', { name: 'סידור המחלקות' });
     await user.click(within(dialog).getByRole('button', { name: 'להזיז את מוצרי חלב למעלה' }));
     await user.click(within(dialog).getByRole('button', { name: 'סיום' }));
@@ -206,5 +211,67 @@ describe('the list screen', () => {
     expect(
       await screen.findByText('לא הבנתי מה להוסיף. נסו לכתוב את שם המוצר.'),
     ).toBeInTheDocument();
+  });
+
+  it('deletes an item with a swipe to the left, and undoes it', async () => {
+    const user = await setup();
+    await addItem(user, 'חלב');
+    await screen.findByText('חלב');
+    const row = rowOf('חלב');
+    row.setPointerCapture = () => undefined;
+    const swipe = (to: number) => {
+      fireEvent.pointerDown(row, { button: 0, pointerId: 1, clientX: 200, clientY: 10 });
+      fireEvent.pointerMove(row, { pointerId: 1, clientX: 200 + to / 2, clientY: 10 });
+      fireEvent.pointerMove(row, { pointerId: 1, clientX: 200 + to, clientY: 10 });
+      fireEvent.pointerUp(row, { pointerId: 1, clientX: 200 + to, clientY: 10 });
+    };
+
+    // A right swipe marks it missing; a left swipe deletes it.
+    swipe(120);
+    await waitFor(() => expect(rowOf('חלב')).toHaveAttribute('data-status', 'missing'));
+    swipe(-120);
+    await screen.findByText('חלב נמחק');
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^חלב/ })).toBeNull());
+    expect(await db.items.count()).toBe(0);
+
+    await user.click(screen.getByRole('button', { name: 'ביטול' }));
+    expect(await screen.findByRole('button', { name: /^חלב/ })).toBeInTheDocument();
+  });
+
+  it('prints the chosen lists by department, leaving out what was bought', async () => {
+    const user = await setup();
+    await addItem(user, 'חלב');
+    await addItem(user, 'גזר');
+    await addItem(user, 'לחם');
+    await user.click(await screen.findByRole('button', { name: /^לחם/ }));
+    await waitFor(async () =>
+      expect((await db.items.toArray()).find((i) => i.name === 'לחם')?.status).toBe('bought'),
+    );
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+
+    await user.click(screen.getByRole('button', { name: 'תפריט' }));
+    await user.click(screen.getByRole('button', { name: 'הדפסה' }));
+    const dialog = await screen.findByRole('dialog', { name: 'הדפסת רשימה' });
+    expect(within(dialog).getByLabelText('רשימה ראשית (2 מוצרים)')).toBeChecked();
+
+    const page = within(screen.getByTestId('print-view'));
+    expect(page.getByRole('heading', { level: 1, name: 'רשימה ראשית' })).toBeInTheDocument();
+    expect(page.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'ירקות ופירות',
+      'מוצרי חלב',
+      'עוד דברים:',
+    ]);
+    expect(page.queryByText('לחם')).toBeNull();
+
+    await user.click(within(dialog).getByLabelText('להדפיס גם מה שכבר נקנה'));
+    expect(page.getByText('לחם')).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'להדפיס' }));
+    expect(print).toHaveBeenCalledOnce();
+
+    // Nothing chosen, nothing to print.
+    await user.click(within(dialog).getByLabelText(/^רשימה ראשית/));
+    expect(within(dialog).getByRole('button', { name: 'להדפיס' })).toBeDisabled();
+    print.mockRestore();
   });
 });

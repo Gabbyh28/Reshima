@@ -209,4 +209,16 @@ describe('the family sheet', () => {
     expect(await screen.findByRole('button', { name: 'לפתוח בית חדש' })).toBeInTheDocument();
     expect(await db.items.count()).toBe(0);
   });
+
+  it('signs out from the menu', async () => {
+    const { user, account } = await readyApp();
+    await user.click(screen.getByRole('button', { name: 'תפריט' }));
+    const menu = await screen.findByRole('dialog', { name: 'תפריט' });
+    await user.click(within(menu).getByRole('button', { name: 'יציאה מהחשבון' }));
+    const confirm = await screen.findByRole('dialog', { name: 'יציאה מהחשבון' });
+    expect(within(confirm).getByText(/הרשימות נשמרות/)).toBeInTheDocument();
+    await user.click(within(confirm).getByRole('button', { name: 'יציאה מהחשבון' }));
+    await waitFor(() => expect(account.signOut).toHaveBeenCalled());
+    expect(await screen.findByRole('button', { name: 'שלחו לי קישור כניסה' })).toBeInTheDocument();
+  });
 });

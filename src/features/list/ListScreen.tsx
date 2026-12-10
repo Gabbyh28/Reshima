@@ -12,6 +12,8 @@ import { Composer } from './Composer';
 import { EmptyNote } from './EmptyNote';
 import { ItemEditor } from './ItemEditor';
 import { ListHeader } from './ListHeader';
+import { MenuSheet } from './MenuSheet';
+import { PrintSheet } from '../print/PrintSheet';
 import { NewListSheet } from './NewListSheet';
 import { useItemActions } from './useItemActions';
 import { useListItems, useMembers } from './useListData';
@@ -30,9 +32,17 @@ interface ListScreenProps {
   settings: Settings;
   /** Synced with a household: the family button and the sync status are shown. */
   synced?: boolean;
+  /** Synced mode: signing out is offered in the menu. */
+  onSignOut?: (() => void) | undefined;
 }
 
-export function ListScreen({ lists, activeList, settings, synced = false }: ListScreenProps) {
+export function ListScreen({
+  lists,
+  activeList,
+  settings,
+  synced = false,
+  onSignOut,
+}: ListScreenProps) {
   const items = useListItems(activeList.id);
   const actions = useItemActions();
   const openSheet = useUi((s) => s.openSheet);
@@ -67,7 +77,7 @@ export function ListScreen({ lists, activeList, settings, synced = false }: List
             activeListId={activeList.id}
             onSelectList={(id) => void setSetting('activeListId', id)}
             onNewList={() => openSheet({ kind: 'newList' })}
-            onOrderDepartments={() => openSheet({ kind: 'departmentOrder' })}
+            onOpenMenu={() => openSheet({ kind: 'menu' })}
             date={new Date()}
             leftToBuy={leftToBuy}
             totalItems={items?.length ?? 0}
@@ -99,6 +109,12 @@ export function ListScreen({ lists, activeList, settings, synced = false }: List
         </Suspense>
       )}
       <NewListSheet />
+      <MenuSheet onSignOut={onSignOut} />
+      <PrintSheet
+        lists={lists}
+        activeListId={activeList.id}
+        departmentOrder={settings.departmentOrder}
+      />
     </main>
   );
 }

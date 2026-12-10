@@ -4,14 +4,19 @@ const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE = 10;
 export const SWIPE_THRESHOLD = 72;
 
+/**
+ * The physical direction the finger moved. Deliberately not logical (start/end): the meaning of
+ * each direction is the familiar phone convention (swipe left to delete), the same in RTL.
+ */
+export type SwipeDirection = 'left' | 'right';
+
 interface Options {
   onLongPress: () => void;
-  onSwipe: () => void;
+  onSwipe: (direction: SwipeDirection) => void;
 }
 
 /**
- * Pointer gestures for an item row: horizontal swipe (either direction, so it feels natural in
- * RTL and LTR alike) and long press. Taps are left to the regular click handler; when a gesture
+ * Pointer gestures for an item row: horizontal swipe (reported with its direction) and long press. Taps are left to the regular click handler; when a gesture
  * fired, `consumeClick()` returns true once so the click that follows is ignored.
  */
 export function useItemGestures({ onLongPress, onSwipe }: Options) {
@@ -75,7 +80,8 @@ export function useItemGestures({ onLongPress, onSwipe }: Options) {
     const origin = start.current;
     if (mode.current === 'swiping' && origin) {
       suppressClick.current = true;
-      if (Math.abs(event.clientX - origin.x) >= SWIPE_THRESHOLD) onSwipe();
+      const dx = event.clientX - origin.x;
+      if (Math.abs(dx) >= SWIPE_THRESHOLD) onSwipe(dx < 0 ? 'left' : 'right');
     }
     reset();
   };

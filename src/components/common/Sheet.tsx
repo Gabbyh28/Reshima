@@ -14,8 +14,12 @@ interface SheetProps {
  */
 export function Sheet({ open, title, onClose, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Closing because `open` turned false (say, the menu opening the print sheet) also fires the
+  // dialog's close event; only a close the user made should reach onClose.
+  const wantOpen = useRef(open);
 
   useEffect(() => {
+    wantOpen.current = open;
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
@@ -29,7 +33,9 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
       ref={ref}
       className={styles.sheet}
       aria-label={title}
-      onClose={onClose}
+      onClose={() => {
+        if (wantOpen.current) onClose();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

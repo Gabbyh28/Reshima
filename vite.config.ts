@@ -41,5 +41,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'supabase/functions/_shared/**/*.test.ts'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
+    // Tests never talk to the project in .env: local-only unless a test injects services.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
   },
 });

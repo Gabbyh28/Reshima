@@ -2,7 +2,7 @@
 
 רשימת קניות משפחתית, משותפת ובזמן אמת, שנראית כמו פתק נייר בכתב יד. האפליקציה עובדת באתר (PWA) ובאנדרואיד (Capacitor).
 
-> בפיתוח. סטטוס ושלבים: [PLAN.md](PLAN.md). הוראות מלאות לפריסה יתווספו בשלב 9.
+> בפיתוח: https://petek-omega.vercel.app · סטטוס ושלבים: [PLAN.md](PLAN.md). הוראות מלאות לפריסה יתווספו בשלב 9.
 
 ## הרצה מקומית
 
@@ -31,6 +31,8 @@ npm run dev        # http://localhost:5173
 ![הוספה בקול](docs/screenshots/stage4-listening.png)
 
 ![המשפחה בפתק](docs/screenshots/stage5-family.png)
+
+![דף מודפס](docs/screenshots/print-sample.png)
 
 ## הוספה בקול ושכבת ה-AI
 

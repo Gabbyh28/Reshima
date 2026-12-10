@@ -8,7 +8,7 @@ interface ListHeaderProps {
   activeListId: string;
   onSelectList: (id: string) => void;
   onNewList: () => void;
-  onOrderDepartments: () => void;
+  onOpenMenu: () => void;
   date: Date;
   leftToBuy: number;
   totalItems: number;
@@ -30,7 +30,7 @@ export function ListHeader({
   activeListId,
   onSelectList,
   onNewList,
-  onOrderDepartments,
+  onOpenMenu,
   date,
   leftToBuy,
   totalItems,
@@ -81,11 +81,11 @@ export function ListHeader({
         <p className={styles.meta}>
           <time dateTime={date.toISOString().slice(0, 10)}>{dateFormat.format(date)}</time>
         </p>
-        <button type="button" className={styles.orderButton} onClick={onOrderDepartments}>
+        <button type="button" className={styles.menuButton} onClick={onOpenMenu}>
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M5 2 V14 M2 11 L5 14 L8 11 M11 14 V2 M8 5 L11 2 L14 5" />
+            <path d="M2 4 H14 M2 8 H14 M2 12 H14" />
           </svg>
-          {he.departmentOrder}
+          {he.menu}
         </button>
       </div>
 

@@ -1,0 +1,127 @@
+/* Screen: hidden. Print: the only thing on the paper (global.css hides #root). */
+.print {
+  display: none;
+}
+
+@media print {
+  .print {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-family: var(--font-ui);
+    font-size: 11pt;
+  }
+}
+
+.page {
+  break-after: page;
+}
+
+.page:last-child {
+  break-after: auto;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 6mm;
+  padding-block-end: 2mm;
+  border-block-end: 0.4pt solid #000;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 26pt;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.meta {
+  margin: 0;
+  font-size: 9pt;
+  color: #444;
+}
+
+/* Two columns save paper; a department never starts at the bottom of a column. */
+.columns {
+  column-count: 2;
+  column-gap: 10mm;
+  column-rule: 0.4pt solid #bbb;
+}
+
+.department {
+  break-inside: avoid-column;
+  margin-block-end: 5mm;
+}
+
+.heading {
+  margin: 0 0 1.5mm;
+  padding-block-end: 0.8mm;
+  border-block-end: 0.4pt solid #000;
+  font-size: 10.5pt;
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 2.5mm;
+  min-block-size: 7mm;
+  border-block-end: 0.3pt dotted #999;
+  break-inside: avoid;
+}
+
+/* The box to tick with a pen. */
+.box {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 4mm;
+  block-size: 4mm;
+  border: 0.6pt solid #000;
+  border-radius: 0.6mm;
+  font-size: 9pt;
+  line-height: 1;
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.item[data-status='bought'] .name {
+  text-decoration: line-through;
+  color: #555;
+}
+
+.note {
+  font-size: 8.5pt;
+  color: #444;
+}
+
+.quantity {
+  flex: none;
+  font-size: 10pt;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+
+.notes {
+  margin-block-start: 6mm;
+  inline-size: calc(50% - 5mm);
+  break-inside: avoid;
+}
+
+.blank {
+  flex: 1;
+}

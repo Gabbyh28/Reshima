@@ -1,0 +1,37 @@
+.menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu li + li {
+  border-block-start: 1px solid var(--rule);
+}
+
+.entry {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+  padding-inline: 0.25rem;
+  border: none;
+  background: none;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.confirm p {
+  margin: 0;
+}
+
+.warning {
+  color: var(--ink-red);
+  font-weight: 500;
+}

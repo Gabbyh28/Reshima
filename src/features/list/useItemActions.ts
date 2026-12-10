@@ -6,6 +6,8 @@ import { haptic } from '../../lib/platform/haptics';
 import { useUi } from '../../store/ui';
 import { he } from '../../strings/he';
 
+type ShowSnackbar = ReturnType<typeof useUi.getState>['showSnackbar'];
+
 /** Wires item rows to the repository, with haptics and error messages. */
 export function useItemActions(): ItemActions {
   const openSheet = useUi((s) => s.openSheet);
@@ -30,20 +32,26 @@ export function useItemActions(): ItemActions {
         void run(items.changeQuantity(item.id, direction));
       },
       edit: (item, focus) => openSheet({ kind: 'editItem', itemId: item.id, focus }),
+      remove: (item) => {
+        haptic('medium');
+        void run(removeWithUndo(item.id, showSnackbar));
+      },
     };
   }, [openSheet, showSnackbar]);
 }
 
 /** Deletes an item and offers to undo it from the snackbar. */
+async function removeWithUndo(id: string, showSnackbar: ShowSnackbar) {
+  const deleted = await items.deleteItem(id);
+  if (!deleted) return;
+  showSnackbar({
+    message: he.deleted(deleted.name),
+    actionLabel: he.undo,
+    onAction: () => void items.restoreItem(deleted),
+  });
+}
+
 export function useDeleteItem() {
   const showSnackbar = useUi((s) => s.showSnackbar);
-  return async (id: string) => {
-    const deleted = await items.deleteItem(id);
-    if (!deleted) return;
-    showSnackbar({
-      message: he.deleted(deleted.name),
-      actionLabel: he.undo,
-      onAction: () => void items.restoreItem(deleted),
-    });
-  };
+  return (id: string) => removeWithUndo(id, showSnackbar);
 }

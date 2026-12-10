@@ -12,7 +12,9 @@ type Sheet =
   | { kind: 'editItem'; itemId: string; focus: 'name' | 'quantity' }
   | { kind: 'departmentOrder' }
   | { kind: 'newList' }
-  | { kind: 'family' };
+  | { kind: 'family' }
+  | { kind: 'menu' }
+  | { kind: 'print' };
 
 interface UiState {
   sheet: Sheet;

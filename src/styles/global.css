@@ -93,3 +93,20 @@ button {
   border-color: rgb(184 31 40 / 0.35);
   color: var(--ink-red);
 }
+
+/* Printing shows only the print view (features/print), black on white. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+
+  body {
+    min-height: 0;
+    background: #fff;
+  }
+
+  #root {
+    display: none;
+  }
+}

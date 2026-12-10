@@ -10,10 +10,11 @@ interface NoteAppProps {
   synced?: boolean;
   /** Extra sheets that belong to the synced app (the family sheet). */
   children?: ReactNode;
+  onSignOut?: () => void;
 }
 
 /** Loads the lists and settings from IndexedDB and shows the note. */
-export function NoteApp({ synced = false, children }: NoteAppProps) {
+export function NoteApp({ synced = false, children, onSignOut }: NoteAppProps) {
   const [error, setError] = useState(false);
   const settings = useSettings();
   const lists = useLists();
@@ -39,7 +40,13 @@ export function NoteApp({ synced = false, children }: NoteAppProps) {
 
   return (
     <>
-      <ListScreen lists={lists} activeList={activeList} settings={settings} synced={synced} />
+      <ListScreen
+        lists={lists}
+        activeList={activeList}
+        settings={settings}
+        synced={synced}
+        onSignOut={onSignOut}
+      />
       {children}
     </>
   );

@@ -51,17 +51,30 @@ test('writes, crosses out and marks missing items, and keeps them after a reload
     .getByRole('button', { name: /^יוגורט/ })
     .click();
 
-  // Swipe → missing.
+  const swipe = async (name: string, dx: number) => {
+    const row = page.locator('li', { hasText: name });
+    await row.scrollIntoViewIfNeeded();
+    const box = await row.boundingBox();
+    if (!box) throw new Error('no box');
+    const x = box.x + box.width * 0.5;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx / 2, y, { steps: 5 });
+    await page.mouse.move(x + dx, y, { steps: 5 });
+    await page.mouse.up();
+  };
+
+  // Swipe right → missing.
   const avocado = page.locator('li', { hasText: 'אבוקדו' });
-  const box = await avocado.boundingBox();
-  if (!box) throw new Error('no box');
-  const y = box.y + box.height / 2;
-  await page.mouse.move(box.x + box.width * 0.6, y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.6 - 50, y, { steps: 5 });
-  await page.mouse.move(box.x + box.width * 0.6 - 110, y, { steps: 5 });
-  await page.mouse.up();
+  await swipe('אבוקדו', 110);
   await expect(avocado).toHaveAttribute('data-status', 'missing');
+
+  // Swipe left → deleted, with undo.
+  await swipe('נייר טואלט', -110);
+  await expect(page.locator('li', { hasText: 'נייר טואלט' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'ביטול' }).click();
+  await expect(page.locator('li', { hasText: 'נייר טואלט' })).toHaveCount(1);
 
   // Bought items sink to the bottom of their department once the pen stroke is done.
   const produceRows = page.getByRole('region', { name: 'ירקות ופירות' }).locator('li');
