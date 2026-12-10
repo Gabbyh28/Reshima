@@ -85,8 +85,22 @@ function ConfirmForm({
     };
   }, [items]);
 
-  const patch = (key: string, changes: Partial<Row>) =>
+  const patch = (key: string, changes: Partial<Row>) => {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...changes } : row)));
+    // A renamed row moves to the department its new name belongs in (unless chosen by hand).
+    if (changes.name !== undefined && cleanName(changes.name)) {
+      const name = changes.name;
+      void resolveDepartment(name).then((department) =>
+        setRows((current) =>
+          current.map((row) =>
+            row.key === key && row.name === name && !row.departmentTouched
+              ? { ...row, department }
+              : row,
+          ),
+        ),
+      );
+    }
+  };
   const remove = (key: string) => setRows((current) => current.filter((row) => row.key !== key));
 
   const ready = rows.filter((row) => cleanName(row.name) && row.quantity !== null);

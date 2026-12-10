@@ -84,6 +84,11 @@ function EditorForm({ item, isStaple, focus, onDone }: EditorFormProps) {
         await setStaple(draft.name, staple, { quantity: draft.quantity, unit: draft.unit });
       }
       onDone();
+      if (draft.department !== item.department) {
+        showSnackbar({
+          message: he.departmentRemembered(cleanName(draft.name), he.departments[draft.department]),
+        });
+      }
     } catch {
       showSnackbar({ message: he.errorGeneric });
     }
@@ -151,6 +156,7 @@ function EditorForm({ item, isStaple, focus, onDone }: EditorFormProps) {
             </option>
           ))}
         </select>
+        <p className={styles.hint}>{he.departmentHint}</p>
       </div>
 
       <fieldset className={styles.field}>

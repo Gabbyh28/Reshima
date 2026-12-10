@@ -1,6 +1,6 @@
 import type { Item, ShoppingTrip, TripItem } from '../types';
 import { db } from './db';
-import { addItemsBatch, type BatchResult } from './items';
+import { addItemsBatch, getProductMemory, type BatchResult } from './items';
 import { enqueue } from './outbox';
 
 const toTripItem = (item: Item): TripItem => ({
@@ -58,15 +58,15 @@ export async function copyTripItems(
   addedBy: string,
   items: readonly TripItem[],
 ): Promise<BatchResult> {
-  return addItemsBatch(
-    listId,
-    addedBy,
-    items.map((item) => ({
+  const drafts = await Promise.all(
+    items.map(async (item) => ({
       name: item.name,
       quantity: item.quantity,
       unit: item.unit,
-      department: item.department,
+      // A department corrected since that trip wins over the one in the old note.
+      department: (await getProductMemory(item.name))?.department ?? item.department,
       rememberDepartment: false,
     })),
   );
+  return addItemsBatch(listId, addedBy, drafts);
 }

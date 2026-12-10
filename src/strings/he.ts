@@ -156,6 +156,9 @@ export const he = {
   printCount: (count: number) => (count === 1 ? 'מוצר אחד' : `${count} מוצרים`),
   printMissing: 'לא היה בפעם הקודמת',
   printNotes: 'עוד דברים:',
+  departmentHint: 'נזכור את המחלקה הזאת לפעם הבאה שיכתבו את המוצר, אצל כל המשפחה.',
+  departmentRemembered: (name: string, department: string) =>
+    `מעכשיו ${name} ייכתב תמיד ב${department}`,
   departmentOrder: 'סידור המחלקות',
   departmentOrderHint: 'גוררים לפי הסדר שבו עוברים בסופר',
   moveUp: (department: string) => `להזיז את ${department} למעלה`,
