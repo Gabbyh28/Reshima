@@ -14,8 +14,9 @@ android {
         applicationId "app.petek.family"
         minSdkVersion rootProject.ext.minSdkVersion
         // CI passes its run number so every build installs over the previous one.
-        versionCode (System.getenv("PETEK_VERSION_CODE") ?: "1") as Integer
-        versionName System.getenv("PETEK_VERSION_NAME") ?: "1.0"
+        // (Parenthesized: Groovy would otherwise apply `?:` to the method call's result.)
+        versionCode(Integer.parseInt(System.getenv("PETEK_VERSION_CODE") ?: "1"))
+        versionName(System.getenv("PETEK_VERSION_NAME") ?: "1.0")
         // The website whose /join/ links open the app (App Links).
         manifestPlaceholders = [appLinkHost: System.getenv("PETEK_APP_LINK_HOST") ?: "petek-omega.vercel.app"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
