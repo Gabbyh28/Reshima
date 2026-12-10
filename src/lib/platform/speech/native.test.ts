@@ -7,9 +7,8 @@ const plugin = {
   checkPermissions: vi.fn(async () => ({ speechRecognition: 'granted' })),
   requestPermissions: vi.fn(async () => ({ speechRecognition: 'granted' })),
   start: vi.fn(async () => ({})),
-  stop: vi.fn(async () => {
-    listeners.get('listeningState')?.({ status: 'stopped' });
-  }),
+  // Like the real plugin: stop() never resolves and fires no event.
+  stop: vi.fn(() => new Promise<void>(() => undefined)),
   addListener: vi.fn(async (event: string, listener: Listener) => {
     listeners.set(event, listener);
     return { remove: vi.fn(async () => undefined) };
@@ -17,7 +16,7 @@ const plugin = {
 };
 vi.mock('@capacitor-community/speech-recognition', () => ({ SpeechRecognition: plugin }));
 
-const { createNativeSpeechRecognizer, nativeErrorCode } = await import('./native');
+const { createNativeSpeechRecognizer, nativeErrorCode, STOP_GRACE_MS } = await import('./native');
 
 function listen() {
   const transcripts: Transcript[] = [];
@@ -48,8 +47,22 @@ describe('the native recognizer', () => {
     listeners.get('partialResults')?.({ matches: ['שני חלב'] });
     listeners.get('partialResults')?.({ matches: ['שני חלב ולחם'] });
     session.stop();
+    // The last words may still arrive just after "done".
+    listeners.get('partialResults')?.({ matches: ['שני חלב ולחם וגבינה'] });
+    await new Promise((resolve) => setTimeout(resolve, STOP_GRACE_MS + 50));
+    expect(transcripts.at(-1)).toEqual({ final: 'שני חלב ולחם וגבינה', interim: '' });
+    expect(ended).toHaveBeenCalledOnce();
+    // Anything later is ignored.
+    listeners.get('partialResults')?.({ matches: ['משהו אחר'] });
+    expect(transcripts.at(-1)?.final).toBe('שני חלב ולחם וגבינה');
+  });
+
+  it('ends by itself when Android hears silence', async () => {
+    const { transcripts, ended } = listen();
     await flush();
-    expect(transcripts.at(-1)).toEqual({ final: 'שני חלב ולחם', interim: '' });
+    listeners.get('partialResults')?.({ matches: ['לחם'] });
+    listeners.get('listeningState')?.({ status: 'stopped' });
+    expect(transcripts.at(-1)).toEqual({ final: 'לחם', interim: '' });
     expect(ended).toHaveBeenCalledOnce();
   });
 

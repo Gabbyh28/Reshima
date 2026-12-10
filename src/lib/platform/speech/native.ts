@@ -2,6 +2,13 @@ import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import type { PluginListenerHandle } from '@capacitor/core';
 import type { SpeechErrorCode, SpeechHandlers, SpeechRecognizer, SpeechSession } from './types';
 
+/**
+ * After "done", how long to wait for the recognizer's last words. The plugin's stop() never
+ * resolves and fires no "stopped" event (only Android's own end-of-speech does), so the session
+ * is ended here rather than waiting for a signal that does not come.
+ */
+export const STOP_GRACE_MS = 700;
+
 /** Maps the plugin's rejection messages onto the app's error codes. */
 export function nativeErrorCode(error: unknown): SpeechErrorCode {
   const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
@@ -51,6 +58,7 @@ export function createNativeSpeechRecognizer(language = 'he-IL'): SpeechRecogniz
 
           listeners.push(
             SpeechRecognition.addListener('partialResults', ({ matches }) => {
+              if (ended) return;
               heard = matches[0]?.trim() ?? heard;
               if (!aborted) handlers.onTranscript({ final: '', interim: heard });
             }),
@@ -71,11 +79,17 @@ export function createNativeSpeechRecognizer(language = 'he-IL'): SpeechRecogniz
         }
       })();
 
+      const stopRecognizer = () => void SpeechRecognition.stop().catch(() => undefined);
       return {
-        stop: () => void SpeechRecognition.stop().catch(() => end()),
+        stop: () => {
+          if (ended) return;
+          stopRecognizer();
+          window.setTimeout(end, STOP_GRACE_MS);
+        },
         abort: () => {
           aborted = true;
-          void SpeechRecognition.stop().finally(end);
+          stopRecognizer();
+          end();
         },
       };
     },

@@ -31,6 +31,7 @@ export function PrintSheet(props: PrintSheetProps) {
 function PrintOptions({ lists, activeListId, departmentOrder }: PrintSheetProps) {
   const ids = { lists: useId(), bought: useId() };
   const items = useLiveQuery(() => db.items.toArray(), []);
+  const showSnackbar = useUi((s) => s.showSnackbar);
   const [listIds, setListIds] = useState<string[]>([activeListId]);
   const [includeBought, setIncludeBought] = useState(false);
 
@@ -87,7 +88,7 @@ function PrintOptions({ lists, activeListId, departmentOrder }: PrintSheetProps)
         type="button"
         className="btn btn-primary"
         disabled={pages.length === 0}
-        onClick={printPage}
+        onClick={() => void printPage().catch(() => showSnackbar({ message: he.errorGeneric }))}
       >
         {he.printAction}
       </button>
