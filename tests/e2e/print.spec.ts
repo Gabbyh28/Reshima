@@ -21,6 +21,156 @@ const LIST = [
   'משחת שיניים',
 ];
 
+/** A big monthly shop: 100 different products across the departments. */
+const HUNDRED = [
+  // produce
+  'עגבניות',
+  'מלפפונים',
+  'פלפל אדום',
+  'פלפל צהוב',
+  'גזר',
+  'בצל',
+  'בצל סגול',
+  'שום',
+  'תפוחי אדמה',
+  'בטטה',
+  'קישואים',
+  'חציל',
+  'חסה',
+  'כרוב',
+  'ברוקולי',
+  'כרובית',
+  'לימון',
+  'תפוחים',
+  'בננות',
+  'תפוזים',
+  'אגסים',
+  'ענבים',
+  'אבוקדו',
+  'פטרוזיליה',
+  'כוסברה',
+
+  // dairy
+  'חלב',
+  'קוטג׳',
+  'גבינה לבנה',
+  'גבינה צהובה',
+  'יוגורט',
+  'שמנת מתוקה',
+  'שמנת חמוצה',
+  'חמאה',
+  'ביצים',
+  'לבנה',
+  'מעדן',
+  'בולגרית',
+  // meat & fish
+  'חזה עוף',
+  'שוקיים',
+  'כנפיים',
+  'בשר טחון',
+  'אנטריקוט',
+  'נקניקיות',
+  'פרגיות',
+  'סלמון',
+  'אמנון',
+  'טונה',
+  // bakery
+  'לחם',
+  'פיתות',
+  'לחמניות',
+  'חלה',
+  'טורטיות',
+  'פירורי לחם',
+  // dry goods
+  'אורז',
+  'פסטה',
+  'קוסקוס',
+  'קמח',
+  'סוכר',
+  'מלח',
+  'שמן קנולה',
+  'שמן זית',
+  'עדשים',
+  'חומוס יבש',
+  'קורנפלקס',
+  'שיבולת שועל',
+  'פתיתים',
+  'קפה',
+  'תה',
+  // canned
+  'רסק עגבניות',
+  'תירס',
+  'אפונה בשימורים',
+  'זיתים',
+  'מלפפונים חמוצים',
+  'טחינה',
+  // frozen
+  'אפונה קפואה',
+  'שניצל קפוא',
+  'פיצה קפואה',
+  'גלידה',
+  'ירקות קפואים',
+  // drinks
+  'מים מינרליים',
+  'סודה',
+  'מיץ תפוזים',
+  'קולה',
+  'בירה',
+  // snacks
+  'במבה',
+  'ביסלי',
+  'שוקולד',
+  'עוגיות',
+  'וופלים',
+
+  // cleaning
+  'נוזל כלים',
+  'אבקת כביסה',
+  'מרכך כביסה',
+  'אקונומיקה',
+  'שקיות זבל',
+  'נייר טואלט',
+  'מגבות נייר',
+  // hygiene
+  'משחת שיניים',
+  'שמפו',
+  'סבון',
+  'דאודורנט',
+];
+
+test('fits a list of 100 products on a single printed page', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one PDF is enough');
+  test.setTimeout(240_000);
+  expect(new Set(HUNDRED).size).toBe(100);
+  await page.goto('/');
+
+  const confirm = page.getByRole('dialog', { name: 'מה הבנתי' });
+  const duplicate = page.getByRole('dialog', { name: 'כבר ברשימה' });
+  for (const line of HUNDRED) {
+    await page.getByLabel('שם המוצר').fill(line);
+    await page.getByRole('button', { name: 'הוספה', exact: true }).first().click();
+    if (await confirm.isVisible()) await confirm.getByRole('button', { name: /^הוס/ }).click();
+    if (await duplicate.isVisible()) {
+      await duplicate.getByRole('button', { name: 'להוסיף שורה נפרדת' }).click();
+    }
+    await expect(page.getByLabel('שם המוצר')).toHaveValue('');
+  }
+  await expect(page.getByText('נשארו 100')).toBeVisible();
+
+  await page.getByRole('button', { name: 'תפריט' }).click();
+  await page.getByRole('button', { name: 'הדפסה' }).click();
+  await expect(page.getByRole('dialog', { name: 'הדפסת רשימה' })).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByTestId('print-view').locator('li[data-status]')).toHaveCount(100);
+
+  const pdf = await page.pdf({ format: 'A4', printBackground: true });
+  await testInfo.attach('print-100.pdf', { body: pdf, contentType: 'application/pdf' });
+  const { writeFile } = await import('node:fs/promises');
+  await writeFile(testInfo.outputPath('print-100.pdf'), pdf);
+  const pages = pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? [];
+  expect(pages).toHaveLength(1);
+});
+
 test('prints the list on white paper, by department, with a box beside every product', async ({
   page,
 }, testInfo) => {

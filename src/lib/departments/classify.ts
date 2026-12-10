@@ -17,6 +17,22 @@ for (const [key, department] of dictionary) {
   if (!collapsedDictionary.has(collapsed)) collapsedDictionary.set(collapsed, department);
 }
 
+/**
+ * Words that say where a product is kept, whatever the product: frozen peas are in the freezer
+ * and canned corn is on the cans shelf, even though peas and corn alone are vegetables.
+ */
+const STATE_WORDS = new Map<string, DepartmentId>([
+  ['קפוא', 'frozen'],
+  ['קפואה', 'frozen'],
+  ['קפואים', 'frozen'],
+  ['קפואות', 'frozen'],
+  ['שימורים', 'canned'],
+  ['בשימורים', 'canned'],
+  ['משומר', 'canned'],
+  ['משומרת', 'canned'],
+  ['משומרים', 'canned'],
+]);
+
 /** Very light singular forms, only used as a fallback lookup (the full parser comes in stage 3). */
 function singularCandidates(word: string): string[] {
   const out: string[] = [];
@@ -38,6 +54,12 @@ export function classifyProduct(
 ): DepartmentId | undefined {
   const key = normalizeName(name);
   if (!key) return undefined;
+  if (dict === dictionary && key.includes(' ')) {
+    for (const word of key.split(' ')) {
+      const state = STATE_WORDS.get(word);
+      if (state) return state;
+    }
+  }
   const found = lookup(key, dict);
   if (found || dict !== dictionary) return found;
   const collapsed = collapseSpelling(key);

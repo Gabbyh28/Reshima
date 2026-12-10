@@ -24,6 +24,13 @@ describe('classifyProduct', () => {
     ['פסטה', 'dryGoods'],
     ['מלפפונים חמוצים', 'canned'],
     ['קישואים', 'produce'],
+    // Where it is kept beats what it is.
+    ['תירס בשימורים', 'canned'],
+    ['אפונה בשימורים', 'canned'],
+    ['שניצל קפוא', 'frozen'],
+    ['ירקות קפואים', 'frozen'],
+    ['תירס', 'produce'],
+    ['בולגרית', 'dairy'],
     // Plene spelling variants of dictionary words.
     ['עגבנייה', 'produce'],
     ['גבינה לבנה', 'dairy'],

@@ -13,5 +13,6 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
   };
 }
 
-// The account flows wait on several async hops (Dexie + fake server); 1s is tight on a cold, busy machine.
-configure({ asyncUtilTimeout: 3000 });
+// The account flows wait on several async hops (Dexie + fake server); 1s is tight on a cold, busy machine
+// (say, with the local Supabase running in Docker next to the tests).
+configure({ asyncUtilTimeout: 5000 });

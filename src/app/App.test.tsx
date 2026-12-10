@@ -201,7 +201,8 @@ describe('the list screen', () => {
     await user.click(within(dialog).getByRole('button', { name: 'להסיר את ביסלי' }));
     await user.click(within(dialog).getByRole('button', { name: 'הוספה' }));
     await waitFor(() => expect(screen.getByText('במבה')).toBeInTheDocument());
-    expect(screen.queryByText('ביסלי')).not.toBeInTheDocument();
+    // The composer's live preview may still show the sentence for a moment.
+    await waitFor(() => expect(screen.queryByText('ביסלי')).not.toBeInTheDocument());
   });
 
   it('says so when it cannot find anything to add', async () => {

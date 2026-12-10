@@ -112,6 +112,7 @@ const PRODUCTS: Record<Exclude<DepartmentId, 'other'>, readonly string[]> = {
     'גבינה צהובה',
     'גבינת שמנת',
     'גבינה בולגרית',
+    'בולגרית',
     'גבינה מלוחה',
     'פטה',
     'מוצרלה',
