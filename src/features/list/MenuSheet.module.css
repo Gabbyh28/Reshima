@@ -16,7 +16,7 @@
   border: none;
   background: none;
   font-family: var(--font-hand);
-  font-size: 1.6rem;
+  font-size: calc(1.6rem * var(--hand-scale));
   text-align: start;
   cursor: pointer;
 }

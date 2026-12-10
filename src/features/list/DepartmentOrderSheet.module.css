@@ -65,7 +65,7 @@
 .name {
   flex: 1;
   font-family: var(--font-hand);
-  font-size: 1.6rem;
+  font-size: calc(1.6rem * var(--hand-scale));
 }
 
 .number {

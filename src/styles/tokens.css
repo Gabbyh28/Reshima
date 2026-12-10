@@ -28,6 +28,10 @@
   --toast-action: #ffd98a;
   --slip: #fff3a8;
   --slip-ink: #2a2a33;
+  --accent: #1f3d8a;
+  --band: transparent;
+  --band-ink: #2a2a33;
+  --check: #1d5e3a;
 
   /* Ink (each family member writes in one of these). All pass AA on --paper. */
   --ink-blue: #1f3d8a;
@@ -41,8 +45,12 @@
   --ink-muted: #5f5a4e;
 
   /* Type */
-  --font-hand: 'Gveret Levin', 'Playpen Sans Hebrew', cursive;
-  --font-num: 'Playpen Sans Hebrew', 'Rubik', system-ui, sans-serif;
+  /* A design may bring its own faces (--theme-*, set by applyTheme). */
+  --font-hand: var(--theme-hand, 'Gveret Levin', 'Playpen Sans Hebrew', cursive);
+  --font-heading: var(--theme-heading, var(--font-hand));
+  --font-num: var(--theme-num, 'Playpen Sans Hebrew', 'Rubik', system-ui, sans-serif);
+  /* Hand text sizes are tuned for the handwriting face; print faces are scaled down. */
+  --hand-scale: var(--theme-hand-scale, 1);
   --font-ui: 'Rubik', system-ui, sans-serif;
   --text-scale: 1;
 

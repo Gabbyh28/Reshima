@@ -32,13 +32,13 @@
 
 .chip input:checked + span {
   border-style: solid;
-  border-color: var(--ink-blue);
+  border-color: var(--accent);
   background: var(--tint-accent);
-  color: var(--ink-blue);
+  color: var(--accent);
   font-weight: 500;
 }
 
 .chip input:focus-visible + span {
-  outline: 3px solid var(--ink-blue);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }

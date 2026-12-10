@@ -35,7 +35,7 @@
 
 .nameInput {
   font-family: var(--font-hand);
-  font-size: 1.9rem;
+  font-size: calc(1.9rem * var(--hand-scale));
 }
 
 .select {
@@ -46,7 +46,7 @@
 .nameInput:focus,
 .select:focus {
   outline: none;
-  border-block-end-color: var(--ink-blue);
+  border-block-end-color: var(--accent);
 }
 
 .quick {
@@ -74,8 +74,8 @@
 
 .quickChip[aria-pressed='true'] {
   border-style: solid;
-  border-color: var(--ink-blue);
-  color: var(--ink-blue);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .segments {
@@ -104,13 +104,13 @@
   border: 1.5px solid var(--hairline);
   border-radius: 12px;
   font-family: var(--font-hand);
-  font-size: 1.45rem;
+  font-size: calc(1.45rem * var(--hand-scale));
 }
 
 .segment input:checked + span {
-  border-color: var(--ink-blue);
+  border-color: var(--accent);
   background: var(--tint-accent);
-  color: var(--ink-blue);
+  color: var(--accent);
 }
 
 .segment[data-status='missing'] input:checked + span {
@@ -120,7 +120,7 @@
 }
 
 .segment input:focus-visible + span {
-  outline: 3px solid var(--ink-blue);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -147,7 +147,7 @@
 .staple input {
   inline-size: 1.4rem;
   block-size: 1.4rem;
-  accent-color: var(--ink-blue);
+  accent-color: var(--accent);
 }
 
 .hint {

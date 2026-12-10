@@ -169,3 +169,56 @@
     translate: 0 -0.75rem;
   }
 }
+
+/* ---------------------------------------------------------------- flat designs (shelf, receipt, calm) */
+
+:global(:root[data-flat='true']) .sheet {
+  rotate: 0deg;
+  background-image: none;
+}
+
+/* Shelf: the whole screen is the aisle. */
+:global(:root[data-theme='shelf']) .sheet {
+  inline-size: 100%;
+  margin-block: 0 3rem;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Receipt: a strip with a torn, zig-zag bottom edge. */
+:global(:root[data-theme='receipt']) .sheet {
+  margin-block: 1.25rem 3rem;
+  border-radius: 0;
+  box-shadow: 0 10px 24px rgb(var(--shadow-rgb) / 0.18);
+}
+
+:global(:root[data-theme='receipt']) .sheet::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 0.75rem;
+  background:
+    linear-gradient(-45deg, var(--desk) 0.375rem, transparent 0),
+    linear-gradient(45deg, var(--desk) 0.375rem, transparent 0);
+  background-size: 0.75rem 0.75rem;
+  background-position: bottom;
+  pointer-events: none;
+}
+
+:global(:root[data-theme='receipt']) .header {
+  border-block-end: 2px dashed var(--rule);
+}
+
+/* Calm: one soft sheet rising from the bottom. */
+:global(:root[data-theme='calm']) .sheet {
+  inline-size: 100%;
+  min-block-size: calc(100dvh - 0.75rem);
+  margin-block: 0.75rem 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow: none;
+}
+
+:global(:root[data-theme='calm']) .header {
+  border-block-end: none;
+}

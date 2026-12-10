@@ -33,7 +33,7 @@
   padding-block-end: 0.5rem;
   padding-inline: 0.25rem;
   font-family: var(--font-hand);
-  font-size: 1.4rem;
+  font-size: calc(1.4rem * var(--hand-scale));
   line-height: 1;
   color: var(--ink-red);
   opacity: var(--swipe-progress);
@@ -70,7 +70,7 @@
   position: relative;
   min-inline-size: 0;
   font-family: var(--font-hand);
-  font-size: 1.85rem;
+  font-size: calc(1.85rem * var(--hand-scale));
   line-height: 1;
 }
 
@@ -170,7 +170,7 @@
   margin-block-end: 0.15rem;
   padding-inline: 0.2rem;
   font-family: var(--font-hand);
-  font-size: 1.35rem;
+  font-size: calc(1.35rem * var(--hand-scale));
   line-height: 1;
   color: var(--ink-red);
   border-block-end: 2px solid currentColor;
@@ -194,4 +194,126 @@
   line-height: 1;
   opacity: 0.75;
   rotate: -12deg;
+}
+
+/* ---------------------------------------------------------------- flat designs */
+
+/*
+ * Print instead of ink: names in the design's text color, and a tick circle at the start of each
+ * row whose outline is the writer's ink (so you still see who wrote what).
+ */
+:global(:root[data-flat='true']) .row {
+  color: var(--ink-heading);
+  border-block-end: 1px solid var(--rule);
+}
+
+:global(:root[data-flat='true']) .toggle {
+  align-items: center;
+  gap: 0.75rem;
+}
+
+:global(:root[data-flat='true']) .toggle::before {
+  content: '';
+  flex: none;
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+:global(:root[data-flat='true']) .row[data-status='bought'] .toggle::before {
+  border-color: var(--check);
+  /* The tick is drawn white on the check color (a fixed white, like printed on a sticker). */
+  background: var(--check)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 70% no-repeat;
+}
+
+:global(:root[data-flat='true']) .row[data-status='missing'] .toggle::before {
+  border-color: var(--ink-red);
+  border-style: dashed;
+}
+
+:global(:root[data-flat='true']) .nameText {
+  inset-block-start: 0;
+  /* No ruled lines to sit on: a wrapped name keeps its two lines close together. */
+  line-height: 1.25;
+}
+
+:global(:root[data-flat='true']) .row[data-status='bought'] .nameText {
+  text-decoration: line-through 2px;
+  opacity: 0.55;
+}
+
+:global(:root[data-flat='true']) .row[data-status='missing'] .nameText {
+  color: var(--ink-red);
+}
+
+/* "Out of stock" as a rubber stamp. */
+:global(:root[data-flat='true']) .missingMark {
+  align-self: center;
+  margin: 0;
+  padding: 0.1rem 0.4rem;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+}
+
+:global(:root[data-flat='true']) .stepper {
+  align-items: center;
+  padding: 0;
+  opacity: 0.85;
+}
+
+:global(:root[data-flat='true']) .quantity {
+  align-items: center;
+  padding-block: 0;
+  font-weight: 700;
+}
+
+:global(:root[data-flat='true']) .quantityControl {
+  align-self: center;
+  block-size: var(--tap);
+}
+
+/* Shelf: quantity in a rounded pill. */
+:global(:root[data-theme='shelf']) .name {
+  font-weight: 700;
+}
+
+:global(:root[data-theme='shelf']) .quantityControl {
+  border-radius: 999px;
+  background: var(--tint-accent);
+}
+
+/* Receipt: square boxes and dotted leaders from the name to the amount. */
+:global(:root[data-theme='receipt']) .toggle::before {
+  border-color: var(--ink-heading);
+  border-radius: 4px;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+}
+
+:global(:root[data-theme='receipt']) .toggle::after {
+  content: '';
+  flex: 1;
+  min-inline-size: 1rem;
+  border-block-end: 2px dotted var(--rule);
+  translate: 0 0.4rem;
+}
+
+:global(:root[data-theme='receipt']) .row {
+  border-block-end: none;
+}
+
+:global(:root[data-theme='receipt']) .missingMark {
+  color: var(--ink-purple);
+  rotate: -8deg;
+}
+
+/* Calm: big soft circles, more room. */
+:global(:root[data-theme='calm']) .toggle::before {
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
 }

@@ -28,3 +28,8 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Flat designs cross out with a plain line on the text instead of a pen stroke. */
+:global(:root[data-flat='true']) .strike {
+  display: none;
+}

@@ -42,7 +42,7 @@
 .waves {
   inline-size: min(70%, 16rem);
   block-size: auto;
-  color: var(--ink-blue);
+  color: var(--accent);
 }
 
 .waves path {
@@ -96,9 +96,9 @@
   min-block-size: calc(var(--line) * 2);
   margin: 0;
   font-family: var(--font-hand);
-  font-size: 1.9rem;
+  font-size: calc(1.9rem * var(--hand-scale));
   line-height: var(--line);
-  color: var(--ink-blue);
+  color: var(--accent);
   unicode-bidi: plaintext;
 }
 
@@ -131,4 +131,11 @@
 
 .actions > :global(.btn) {
   flex: 1 1 8rem;
+}
+
+/* Flat designs: the microphone in the design's own color. */
+:global(:root[data-flat='true']) .mic {
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--paper);
 }

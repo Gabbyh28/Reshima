@@ -4,6 +4,6 @@
   min-block-size: 100dvh;
   margin: 0;
   font-family: var(--font-hand);
-  font-size: 2rem;
+  font-size: calc(2rem * var(--hand-scale));
   color: var(--ink-heading);
 }

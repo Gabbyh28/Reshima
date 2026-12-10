@@ -3,7 +3,16 @@
  * by applyTheme) plus a paper pattern. Colors live here, not in CSS, so a unit test can check
  * that every ink stays readable (WCAG AA) on every paper.
  */
-export const THEME_IDS = ['classic', 'grid', 'sticky', 'kraft', 'chalk'] as const;
+export const THEME_IDS = [
+  'classic',
+  'grid',
+  'sticky',
+  'kraft',
+  'chalk',
+  'shelf',
+  'receipt',
+  'calm',
+] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 export type PaperPattern = 'ruled' | 'grid' | 'plain';
@@ -40,6 +49,26 @@ export interface ThemeColors {
   toastAction: string;
   slip: string;
   slipInk: string;
+  /** Buttons, links, focus rings and the active tab: the design's own color, apart from the inks. */
+  accent: string;
+  /** Behind department headings (a supermarket shelf strip), or transparent. */
+  band: string;
+  bandInk: string;
+  /** A ticked box. */
+  check: string;
+}
+
+/** A design's own typefaces and proportions; paper designs use the handwriting defaults. */
+export interface ThemeType {
+  /** Item names and other written text. */
+  hand: string;
+  /** The title and department headings. */
+  heading: string;
+  num: string;
+  /** Hand text sizes are tuned for the handwriting face, whose letters are small: other faces scale down. */
+  handScale: number;
+  /** Row height (rem). */
+  line: number;
 }
 
 export interface Theme {
@@ -50,8 +79,18 @@ export interface Theme {
   margin: boolean;
   /** The strip of tape holding the note. */
   tape: boolean;
+  /** A flat design instead of paper: no tilt or texture, a tick box on each row. */
+  flat: boolean;
+  type?: ThemeType;
   colors: ThemeColors;
 }
+
+const paperExtras = (inkBlue: string, inkHeading: string, check: string) => ({
+  accent: inkBlue,
+  band: 'transparent',
+  bandInk: inkHeading,
+  check,
+});
 
 const lightCommon = {
   deskGlow: 'rgb(255 255 255 / 0.35)',
@@ -89,6 +128,7 @@ export const THEMES: Record<ThemeId, Theme> = {
   classic: {
     id: 'classic',
     dark: false,
+    flat: false,
     pattern: 'ruled',
     margin: true,
     tape: true,
@@ -105,12 +145,14 @@ export const THEMES: Record<ThemeId, Theme> = {
       inkMuted: '#5f5a4e',
       slip: '#fff3a8',
       slipInk: '#2a2a33',
+      ...paperExtras('#1f3d8a', '#2a2a33', '#1d5e3a'),
     },
   },
   // A school notebook: squared paper, a crisp white page and a pencil-grey heading.
   grid: {
     id: 'grid',
     dark: false,
+    flat: false,
     pattern: 'grid',
     margin: true,
     tape: false,
@@ -128,12 +170,14 @@ export const THEMES: Record<ThemeId, Theme> = {
       inkMuted: '#555a60',
       slip: '#d9f0ff',
       slipInk: '#1d2a3a',
+      ...paperExtras('#1f3d8a', '#33363b', '#1d5e3a'),
     },
   },
   // A yellow sticky note on a cork board.
   sticky: {
     id: 'sticky',
     dark: false,
+    flat: false,
     pattern: 'ruled',
     margin: false,
     tape: false,
@@ -150,12 +194,14 @@ export const THEMES: Record<ThemeId, Theme> = {
       inkMuted: '#5c5128',
       slip: '#ffd6e0',
       slipInk: '#3a1f28',
+      ...paperExtras('#1f3d8a', '#2a2a33', '#1d5e3a'),
     },
   },
   // Night: dark kraft paper and light ink, easy on the eyes in a dark kitchen.
   kraft: {
     id: 'kraft',
     dark: true,
+    flat: false,
     pattern: 'ruled',
     margin: true,
     tape: true,
@@ -180,12 +226,14 @@ export const THEMES: Record<ThemeId, Theme> = {
       inkMuted: '#cdbfa6',
       slip: '#5e4e2e',
       slipInk: '#f8efd8',
+      ...paperExtras('#a9c1ff', '#f4ecdb', '#98dbb0'),
     },
   },
   // A green chalkboard in a wooden frame, written in chalk.
   chalk: {
     id: 'chalk',
     dark: true,
+    flat: false,
     pattern: 'plain',
     margin: false,
     tape: false,
@@ -210,6 +258,118 @@ export const THEMES: Record<ThemeId, Theme> = {
       inkMuted: '#c9d6cd',
       slip: '#34503f',
       slipInk: '#f5f5ee',
+      ...paperExtras('#b2ceff', '#f5f5ee', '#bdf2c7'),
+    },
+  },
+  // A supermarket aisle: a yellow shelf strip for each department, bold print, big tick circles.
+  shelf: {
+    id: 'shelf',
+    dark: false,
+    flat: true,
+    pattern: 'plain',
+    margin: false,
+    tape: false,
+    type: {
+      hand: "'Assistant', 'Rubik', sans-serif",
+      heading: "'Secular One', 'Assistant', sans-serif",
+      num: "'Assistant', 'Rubik', sans-serif",
+      handScale: 0.66,
+      line: 3.5,
+    },
+    colors: {
+      ...lightCommon,
+      desk: '#fbfcfa',
+      deskShade: '#e3e8ec',
+      deskGlow: 'transparent',
+      paper: '#fbfcfa',
+      paperShade: '#f1f4f6',
+      rule: 'rgb(20 50 79 / 0.12)',
+      marginRule: 'transparent',
+      tape: 'transparent',
+      tapeEdge: 'transparent',
+      inkHeading: '#14324f',
+      inkMuted: '#4a5b6b',
+      slip: '#fff0a6',
+      slipInk: '#14324f',
+      tintAccent: 'rgb(20 50 79 / 0.07)',
+      accent: '#14324f',
+      band: '#ffd400',
+      bandInk: '#14324f',
+      check: '#1f7a4d',
+    },
+  },
+  // A till receipt: one long white strip, dashed rules, a tick box and dotted leaders on each line.
+  receipt: {
+    id: 'receipt',
+    dark: false,
+    flat: true,
+    pattern: 'plain',
+    margin: false,
+    tape: false,
+    type: {
+      hand: "'IBM Plex Sans Hebrew', 'Rubik', sans-serif",
+      heading: "'IBM Plex Sans Hebrew', 'Rubik', sans-serif",
+      num: "'IBM Plex Mono', 'IBM Plex Sans Hebrew', monospace",
+      handScale: 0.62,
+      line: 3.1,
+    },
+    colors: {
+      ...lightCommon,
+      desk: '#d6dce1',
+      deskShade: '#c3cad0',
+      deskGlow: 'rgb(255 255 255 / 0.35)',
+      paper: '#fffffe',
+      paperShade: '#f4f5f6',
+      rule: 'rgb(42 42 46 / 0.25)',
+      marginRule: 'transparent',
+      tape: 'transparent',
+      tapeEdge: 'transparent',
+      inkHeading: '#2a2a2e',
+      inkMuted: '#5e5e66',
+      slip: '#ede7f6',
+      slipInk: '#2a2a2e',
+      tintAccent: 'rgb(42 42 46 / 0.06)',
+      accent: '#2a2a2e',
+      band: 'transparent',
+      bandInk: '#5e5e66',
+      check: '#2a2a2e',
+    },
+  },
+  // Calm and roomy for one hand: big rows, a big counter, soft sage and plum.
+  calm: {
+    id: 'calm',
+    dark: false,
+    flat: true,
+    pattern: 'plain',
+    margin: false,
+    tape: false,
+    type: {
+      hand: "'Varela Round', 'Rubik', sans-serif",
+      heading: "'Varela Round', 'Rubik', sans-serif",
+      num: "'Varela Round', 'Rubik', sans-serif",
+      handScale: 0.64,
+      line: 4,
+    },
+    colors: {
+      ...lightCommon,
+      desk: '#edf1ec',
+      deskShade: '#dce4db',
+      deskGlow: 'transparent',
+      paper: '#fbfcfa',
+      paperShade: '#f2f5f1',
+      rule: 'rgb(29 59 47 / 0.12)',
+      marginRule: 'transparent',
+      tape: 'transparent',
+      tapeEdge: 'transparent',
+      inkHeading: '#1d3b2f',
+      inkMuted: '#4f6a5a',
+      slip: '#f3e6ef',
+      slipInk: '#1d3b2f',
+      tintAccent: 'rgb(123 63 107 / 0.09)',
+      accent: '#7b3f6b',
+      band: 'transparent',
+      bandInk: '#4f6a5a',
+      check: '#7b3f6b',
     },
   },
 };

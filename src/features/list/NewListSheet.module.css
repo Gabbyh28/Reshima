@@ -10,13 +10,13 @@
   border-block-end: 2px solid var(--rule);
   background: transparent;
   font-family: var(--font-hand);
-  font-size: 1.9rem;
-  color: var(--ink-blue);
+  font-size: calc(1.9rem * var(--hand-scale));
+  color: var(--accent);
 }
 
 .input:focus {
   outline: none;
-  border-block-end-color: var(--ink-blue);
+  border-block-end-color: var(--accent);
 }
 
 .actions {

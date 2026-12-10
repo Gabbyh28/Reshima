@@ -27,8 +27,8 @@
   border-block-end: 2px solid var(--rule);
   background: transparent;
   font-family: var(--font-hand);
-  font-size: 1.9rem;
-  color: var(--ink-blue);
+  font-size: calc(1.9rem * var(--hand-scale));
+  color: var(--accent);
 }
 
 .input::placeholder {
@@ -37,7 +37,7 @@
 
 .input:focus {
   outline: none;
-  border-block-end-color: var(--ink-blue);
+  border-block-end-color: var(--accent);
 }
 
 .add {
@@ -48,7 +48,7 @@
   flex-shrink: 0;
   border: none;
   border-radius: 50% 46% 52% 48%;
-  background: var(--ink-blue);
+  background: var(--accent);
   color: var(--paper);
   cursor: pointer;
   transition: scale 120ms ease;
@@ -59,7 +59,7 @@
 }
 
 .add:disabled {
-  background: color-mix(in srgb, var(--ink-blue) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
   cursor: default;
 }
 
@@ -120,8 +120,8 @@
 
 .previewItem {
   font-family: var(--font-hand);
-  font-size: 1.35rem;
-  color: var(--ink-blue);
+  font-size: calc(1.35rem * var(--hand-scale));
+  color: var(--accent);
 }
 
 .previewAmount {
@@ -160,10 +160,10 @@
   border-radius: 999px 900px 999px 950px;
   background: var(--paper);
   font-family: var(--font-hand);
-  font-size: 1.45rem;
+  font-size: calc(1.45rem * var(--hand-scale));
   line-height: 1;
   white-space: nowrap;
-  color: var(--ink-blue);
+  color: var(--accent);
   cursor: pointer;
 }
 

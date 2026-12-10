@@ -21,8 +21,13 @@ describe.each(THEME_IDS)('theme %s', (id) => {
   });
 
   it('buttons, toasts and the suggestion slip are readable too', () => {
-    // Primary buttons: paper-colored text on blue ink.
-    expect(contrast(colors.paper, colors.inkBlue)).toBeGreaterThanOrEqual(4.5);
+    // Primary buttons: paper-colored text on the accent.
+    expect(contrast(colors.paper, colors.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.accent, colors.paper)).toBeGreaterThanOrEqual(4.5);
+    // Department headings on their strip (or straight on the paper).
+    const band = colors.band === 'transparent' ? colors.paper : colors.band;
+    expect(contrast(colors.bandInk, band)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.check, colors.paper)).toBeGreaterThanOrEqual(3);
     expect(contrast(colors.toastInk, colors.toast)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(colors.toastAction, colors.toast)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(colors.slipInk, colors.slip)).toBeGreaterThanOrEqual(4.5);

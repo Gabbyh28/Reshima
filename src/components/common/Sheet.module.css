@@ -27,9 +27,9 @@
 
 .title {
   margin: 0 0 1rem;
-  font-family: var(--font-hand);
+  font-family: var(--font-heading);
   font-weight: 400;
-  font-size: 2rem;
+  font-size: calc(2rem * var(--hand-scale));
   line-height: 1;
 }
 

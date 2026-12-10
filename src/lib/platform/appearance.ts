@@ -9,6 +9,16 @@ export function applyTheme(theme: Theme, root: HTMLElement = document.documentEl
   root.dataset.pattern = theme.pattern;
   root.dataset.margin = String(theme.margin);
   root.dataset.tape = String(theme.tape);
+  root.dataset.flat = String(theme.flat);
+  // A design's own typefaces and proportions; paper designs fall back to tokens.css.
+  const type = theme.type;
+  const set = (name: string, value: string | undefined) =>
+    value === undefined ? root.style.removeProperty(name) : root.style.setProperty(name, value);
+  set('--theme-hand', type?.hand);
+  set('--theme-heading', type?.heading);
+  set('--theme-num', type?.num);
+  set('--theme-hand-scale', type ? String(type.handScale) : undefined);
+  set('--line', type ? `${type.line}rem` : undefined);
   root.style.colorScheme = theme.dark ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.colors.desk);
   if (isNative()) {
@@ -26,8 +36,14 @@ export function applyReading(
   root: HTMLElement = document.documentElement,
 ): void {
   root.style.setProperty('--text-scale', String(TEXT_SCALES[textSize]));
-  if (readableFont) root.style.setProperty('--font-hand', 'var(--font-ui)');
-  else root.style.removeProperty('--font-hand');
+  // Plain letters are bigger than handwriting at the same size: scale them like the print designs.
+  if (readableFont) {
+    root.style.setProperty('--font-hand', 'var(--font-ui)');
+    root.style.setProperty('--hand-scale', '0.68');
+  } else {
+    root.style.removeProperty('--font-hand');
+    root.style.removeProperty('--hand-scale');
+  }
   root.dataset.readable = String(readableFont);
 }
 

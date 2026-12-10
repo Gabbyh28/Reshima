@@ -12,7 +12,7 @@
 .brand {
   margin: 0;
   font-family: var(--font-hand);
-  font-size: 3.25rem;
+  font-size: calc(3.25rem * var(--hand-scale));
   line-height: 1;
   color: var(--ink-heading);
 }
@@ -20,10 +20,10 @@
 .title {
   margin: 0.5rem 0 0;
   font-family: var(--font-hand);
-  font-size: 2.1rem;
+  font-size: calc(2.1rem * var(--hand-scale));
   font-weight: normal;
   line-height: 1.1;
-  color: var(--ink-blue);
+  color: var(--accent);
 }
 
 .hint {
@@ -62,17 +62,17 @@
   background: var(--tint-accent);
   font-family: var(--font-ui);
   font-size: 1.1rem;
-  color: var(--ink-blue);
+  color: var(--accent);
 }
 
 .input:focus {
   outline: none;
-  border-block-end-color: var(--ink-blue);
+  border-block-end-color: var(--accent);
 }
 
 .handwritten {
   font-family: var(--font-hand);
-  font-size: 1.8rem;
+  font-size: calc(1.8rem * var(--hand-scale));
 }
 
 .code {
@@ -89,7 +89,7 @@
 .or {
   margin: 0.25rem 0;
   font-family: var(--font-hand);
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--hand-scale));
   text-align: center;
   color: var(--ink-muted);
 }
@@ -164,7 +164,7 @@
 
 .inkName {
   font-family: var(--font-hand);
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--hand-scale));
 }
 
 .inkOption:has(.inkRadio:checked) {

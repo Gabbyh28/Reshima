@@ -38,13 +38,13 @@
 .choice input {
   inline-size: 1.4rem;
   block-size: 1.4rem;
-  accent-color: var(--ink-blue);
+  accent-color: var(--accent);
 }
 
 .name {
   flex: 1;
   font-family: var(--font-hand);
-  font-size: 1.6rem;
+  font-size: calc(1.6rem * var(--hand-scale));
   line-height: 1;
 }
 
@@ -60,6 +60,6 @@
   border: none;
   background: none;
   font-size: 1.3rem;
-  color: var(--ink-blue);
+  color: var(--accent);
   cursor: pointer;
 }

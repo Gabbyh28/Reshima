@@ -33,7 +33,7 @@
 
 .input:focus {
   outline: none;
-  border-block-end-color: var(--ink-blue);
+  border-block-end-color: var(--accent);
 }
 
 .input[aria-invalid='true'] {
