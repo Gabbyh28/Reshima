@@ -109,7 +109,7 @@ test('ships a PWA manifest in Hebrew, right-to-left', async ({ request }) => {
   const res = await request.get('/manifest.webmanifest');
   expect(res.ok()).toBe(true);
   const manifest = (await res.json()) as { lang: string; dir: string; short_name: string };
-  expect(manifest).toMatchObject({ lang: 'he', dir: 'rtl', short_name: 'פתק' });
+  expect(manifest).toMatchObject({ lang: 'he', dir: 'rtl', short_name: 'רשימה' });
 });
 
 test('the handwriting font is loaded', async ({ page }) => {

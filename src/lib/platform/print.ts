@@ -10,7 +10,7 @@ const PetekPrint = registerPlugin<{ print: (options: { name: string }) => Promis
  * Opens the system print screen. In a browser that is window.print(); Android's WebView ignores
  * it, so the app asks Android's print service directly (printer or "save as PDF").
  */
-export async function printPage(name = 'פתק'): Promise<void> {
+export async function printPage(name = 'רשימה'): Promise<void> {
   if (isNative()) await PetekPrint.print({ name });
   else window.print();
 }

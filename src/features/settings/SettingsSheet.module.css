@@ -175,3 +175,8 @@
   font-size: calc(1.7rem * var(--hand-scale));
   color: var(--ink-heading);
 }
+
+/* The evening market previews its own picture. */
+.theme[data-theme-preview='shuk'] .swatch {
+  background: url('/designs/shuk-hero-small.webp') center / cover;
+}

@@ -109,6 +109,7 @@ for (const [theme, size] of [
   ['shelf', 'normal'],
   ['receipt', 'large'],
   ['calm', 'xlarge'],
+  ['shuk', 'large'],
 ] as const) {
   test(`every screen in ${theme} at ${size} text`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'audited on the phone');

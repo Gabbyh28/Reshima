@@ -96,6 +96,6 @@ jobs:
           gh release delete android-latest --cleanup-tag --yes || true
           gh release create android-latest petek.apk \
             --target "$GITHUB_SHA" \
-            --title "פתק לאנדרואיד (גרסה 1.0.${{ github.run_number }})" \
+            --title "רשימה לאנדרואיד (גרסה 1.0.${{ github.run_number }})" \
             --notes "הורדה: petek.apk למטה. הגרסה האחרונה תמיד כאן." \
             --prerelease

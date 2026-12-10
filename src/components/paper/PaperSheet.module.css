@@ -222,3 +222,19 @@
 :global(:root[data-theme='calm']) .header {
   border-block-end: none;
 }
+
+/* Evening market: the painted stall across the top, fading into the list. */
+:global(:root[data-theme='shuk']) .sheet {
+  inline-size: 100%;
+  margin-block: 0 3rem;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:global(:root[data-theme='shuk']) .header {
+  padding-block-start: min(44vw, 12rem);
+  border-block-end: none;
+  background:
+    linear-gradient(to bottom, transparent 45%, var(--paper) 100%),
+    url('/designs/shuk-hero.webp') top center / 100% auto no-repeat;
+}

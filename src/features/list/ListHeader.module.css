@@ -242,3 +242,17 @@
   font-size: calc(4.2rem * var(--hand-scale));
   color: var(--accent);
 }
+
+/* Evening market: the title over the picture, the count on an amber tag. */
+:global(:root[data-theme='shuk']) .title {
+  text-shadow: 0 2px 12px rgb(var(--shadow-rgb) / 0.6);
+}
+
+:global(:root[data-theme='shuk']) .progress {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  background: var(--band);
+  color: var(--band-ink);
+  font-family: var(--font-heading);
+  rotate: -2deg;
+}

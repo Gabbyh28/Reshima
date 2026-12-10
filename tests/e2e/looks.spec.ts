@@ -33,6 +33,7 @@ test('five looks for the note, each one readable', async ({ page }, testInfo) =>
     ['shelf', 'מדף בסופר'],
     ['receipt', 'קבלה'],
     ['calm', 'שקט ונוח'],
+    ['shuk', 'שוק בערב'],
   ] as const;
 
   await page.getByRole('button', { name: 'תפריט' }).click();

@@ -13,9 +13,9 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'פתק — רשימת קניות משפחתית',
-        short_name: 'פתק',
-        description: 'רשימת קניות משותפת לכל בני הבית, שנראית כמו פתק אמיתי.',
+        name: 'רשימה — רשימת קניות משפחתית',
+        short_name: 'רשימה',
+        description: 'רשימת קניות משותפת לכל בני הבית, בזמן אמת.',
         lang: 'he',
         dir: 'rtl',
         start_url: '/',
@@ -31,7 +31,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: '/index.html',
         // The sign-in hand-off page must always come fresh from the network, never from an
         // older cached copy of the app that does not know it.

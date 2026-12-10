@@ -317,3 +317,13 @@
   inline-size: 2.1rem;
   block-size: 2.1rem;
 }
+
+/* Evening market: amounts in a soft amber pill. */
+:global(:root[data-theme='shuk']) .name {
+  font-weight: 700;
+}
+
+:global(:root[data-theme='shuk']) .quantityControl {
+  border-radius: 999px;
+  background: var(--tint-accent);
+}

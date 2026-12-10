@@ -3,7 +3,7 @@ import type { SpeechErrorCode } from '../lib/platform/speech';
 import type { InkId, UnitId } from '../lib/types';
 
 export const he = {
-  appName: 'פתק',
+  appName: 'רשימה',
   mainList: 'רשימה ראשית',
   itemCount: (count: number) => (count === 1 ? 'פריט אחד' : `${count} פריטים`),
   leftToBuy: (count: number) => (count === 0 ? 'הכול נקנה!' : `נשארו ${count}`),
@@ -82,6 +82,7 @@ export const he = {
     shelf: 'מדף בסופר',
     receipt: 'קבלה',
     calm: 'שקט ונוח',
+    shuk: 'שוק בערב',
   },
   themeAutoHint: 'קלאסי ביום, קרפט כשהטלפון במצב כהה',
   textSizeLabel: 'גודל הטקסט',

@@ -79,7 +79,6 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
     const item = await addItem({ listId, addedBy, ...draft });
     haptic('light');
     onAdded([item.department]);
-    reset();
   };
 
   /**
@@ -137,9 +136,16 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
 
   /** Writes the item, or asks first when it is already on the list. */
   const submitDraft = async (draft: Draft) => {
-    const existing = await findDuplicate(listId, draft.name);
-    if (existing) setDuplicate({ existing, draft });
-    else await write(draft);
+    // The field is free for the next item at once: what is typed meanwhile is not wiped later.
+    reset();
+    try {
+      const existing = await findDuplicate(listId, draft.name);
+      if (existing) setDuplicate({ existing, draft });
+      else await write(draft);
+    } catch (error) {
+      setName(draft.name);
+      throw error;
+    }
   };
 
   /** A tapped completion: its name, with the typed amount or the one it is usually bought in. */

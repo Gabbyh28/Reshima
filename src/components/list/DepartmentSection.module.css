@@ -162,3 +162,26 @@
 :global(:root[data-flat='true']) .headingButton {
   min-block-size: var(--tap);
 }
+
+/* Evening market: each department under an amber sign, hung a little crooked. */
+:global(:root[data-theme='shuk']) .headingButton {
+  align-items: center;
+  margin-inline: -0.5rem;
+  padding: 0 0.75rem;
+  border-radius: 6px;
+  background: var(--band);
+  color: var(--band-ink);
+  rotate: -0.6deg;
+  box-shadow: 0 3px 10px rgb(var(--shadow-rgb) / 0.35);
+}
+
+:global(:root[data-theme='shuk']) .section:nth-child(even) .headingButton {
+  rotate: 0.5deg;
+}
+
+/* On a colored strip the arrow takes the strip's ink, so it stays visible. */
+:global(:root[data-theme='shelf']) .chevron,
+:global(:root[data-theme='shuk']) .chevron {
+  color: var(--band-ink);
+  opacity: 0.8;
+}

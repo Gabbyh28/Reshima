@@ -4,7 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   // Permanent once the app is published: Android tells apps apart by this id.
   appId: 'app.petek.family',
-  appName: 'פתק',
+  appName: 'רשימה',
   webDir: 'dist',
   android: {
     // Hebrew is right-to-left in the native parts too (dialogs, permission prompts).
