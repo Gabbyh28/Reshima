@@ -62,7 +62,7 @@ export function SignInScreen({ controller }: { controller: AccountController }) 
           </button>
         </form>
       )}
-      <AccountErrorMessage code={error} />
+      <AccountErrorMessage code={error} detail={controller.errorDetail} />
     </AccountNote>
   );
 }

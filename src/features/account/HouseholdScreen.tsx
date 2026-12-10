@@ -54,7 +54,7 @@ export function HouseholdScreen({ controller }: { controller: AccountController 
       >
         {he.createHousehold}
       </button>
-      <AccountErrorMessage code={controller.error} />
+      <AccountErrorMessage code={controller.error} detail={controller.errorDetail} />
     </AccountNote>
   );
 }

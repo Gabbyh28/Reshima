@@ -14,19 +14,37 @@ export const ProfileSchema = z.object({
 export type Profile = z.infer<typeof ProfileSchema>;
 
 /** Why an account action failed, in terms the UI can explain. */
-export type AccountErrorCode = 'offline' | 'invalidCode' | 'invalidEmail' | 'unknown';
+export type AccountErrorCode =
+  'offline' | 'invalidCode' | 'invalidEmail' | 'rateLimited' | 'unknown';
 
 export class AccountError extends Error {
-  constructor(readonly code: AccountErrorCode) {
-    super(code);
+  constructor(
+    readonly code: AccountErrorCode,
+    /** The server's own words, shown small under an unexpected error to help find the cause. */
+    readonly detail?: string,
+  ) {
+    super(detail ? `${code}: ${detail}` : code);
     this.name = 'AccountError';
   }
 }
 
-function fail(error: { message?: string | undefined } | null): never {
+interface ServerError {
+  message?: string | undefined;
+  status?: number | undefined;
+  code?: string | undefined;
+}
+
+function fail(error: ServerError | null): never {
   const message = error?.message ?? '';
   if (/fetch|network/i.test(message)) throw new AccountError('offline');
-  throw new AccountError('unknown');
+  // Supabase's built-in email service sends only a few emails an hour.
+  if (
+    error?.status === 429 ||
+    /rate limit|over_email_send/i.test(`${error?.code ?? ''} ${message}`)
+  ) {
+    throw new AccountError('rateLimited');
+  }
+  throw new AccountError('unknown', message || error?.code);
 }
 
 /**

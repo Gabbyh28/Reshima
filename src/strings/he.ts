@@ -256,8 +256,11 @@ export const he = {
     offline: 'אין חיבור לרשת. נסו שוב כשתהיה רשת.',
     invalidCode: 'הקוד לא נכון או שפג תוקפו. בקשו קוד חדש.',
     invalidEmail: 'כתובת המייל לא נראית תקינה.',
+    rateLimited:
+      'נשלחו הרבה קישורים בזמן קצר, ושירות המייל מגביל. נסו שוב בעוד כשעה, או היכנסו עם Google.',
     unknown: 'משהו השתבש. נסו שוב.',
   },
+  errorDetail: (detail: string) => `פרט טכני: ${detail}`,
   departments: {
     produce: 'ירקות ופירות',
     dairy: 'מוצרי חלב',

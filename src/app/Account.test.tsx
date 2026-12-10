@@ -153,6 +153,27 @@ describe('signing in and setting up', () => {
   });
 });
 
+describe('sign-in errors', () => {
+  it('explains the email service limit, and shows the server words for anything unexpected', async () => {
+    const { services, account } = fakeServices();
+    vi.mocked(account.sendMagicLink)
+      .mockRejectedValueOnce(new AccountError('rateLimited'))
+      .mockRejectedValueOnce(new AccountError('unknown', 'Error sending magic link email'));
+    const user = userEvent.setup();
+    render(<App services={services} />);
+    await user.type(await screen.findByLabelText('כתובת מייל'), 'mom@example.com');
+    await user.click(screen.getByRole('button', { name: 'שלחו לי קישור כניסה' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/נסו שוב בעוד כשעה/);
+
+    await user.click(screen.getByRole('button', { name: 'שלחו לי קישור כניסה' }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'פרט טכני: Error sending magic link email',
+      ),
+    );
+  });
+});
+
 describe('the family sheet', () => {
   async function readyApp(prepare?: (server: FakeServer) => void) {
     const user = userEvent.setup();

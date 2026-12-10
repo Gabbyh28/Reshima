@@ -19,6 +19,12 @@ export type AccountState =
 
 const errorCode = (error: unknown): AccountErrorCode =>
   error instanceof AccountError ? error.code : 'unknown';
+const errorDetailOf = (error: unknown): string | null =>
+  error instanceof AccountError
+    ? (error.detail ?? null)
+    : error instanceof Error
+      ? error.message
+      : null;
 
 /**
  * Who is signed in and where they stand: sign in → name and ink → household → the list.
@@ -29,6 +35,7 @@ export function useAccount(services: Services) {
   const [state, setState] = useState<AccountState>({ phase: 'loading' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AccountErrorCode | null>(null);
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const current = useRef<string | null>(null);
 
   const enterHousehold = useCallback(
@@ -75,6 +82,7 @@ export function useAccount(services: Services) {
       } catch (cause) {
         current.current = null;
         setError(errorCode(cause));
+        setErrorDetail(errorDetailOf(cause));
         setState({ phase: 'signedOut' });
       }
     },
@@ -97,11 +105,13 @@ export function useAccount(services: Services) {
   const run = useCallback(async (action: () => Promise<void>): Promise<boolean> => {
     setBusy(true);
     setError(null);
+    setErrorDetail(null);
     try {
       await action();
       return true;
     } catch (cause) {
       setError(errorCode(cause));
+      setErrorDetail(errorDetailOf(cause));
       return false;
     } finally {
       setBusy(false);
@@ -176,6 +186,8 @@ export function useAccount(services: Services) {
     state,
     busy,
     error,
+    /** The server's message for an unexpected error, if any. */
+    errorDetail,
     clearError: () => setError(null),
     saveProfile,
     updateProfile,

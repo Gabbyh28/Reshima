@@ -50,7 +50,7 @@ export function ProfileScreen({
           {he.continue}
         </button>
       </form>
-      <AccountErrorMessage code={controller.error} />
+      <AccountErrorMessage code={controller.error} detail={controller.errorDetail} />
     </AccountNote>
   );
 }

@@ -175,3 +175,11 @@
 .inkOption:has(.inkRadio:focus-visible) {
   outline: 3px solid var(--ink-heading);
 }
+
+.errorDetail {
+  display: block;
+  margin-block-start: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
