@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { AUTH_CALLBACK, closeExternal, openExternal } from '../platform/deepLinks';
+import { authReturnUrl, closeExternal, openExternal } from '../platform/deepLinks';
 import { isNative } from '../platform/native';
 import { INK_IDS, type InkId } from '../types';
 import type { Supabase } from './client';
@@ -31,10 +31,10 @@ function fail(error: { message?: string | undefined } | null): never {
 
 /**
  * Where auth redirects come back to: this page, without the query (and its invite code); inside
- * the app, the app's own link, which Android hands back to the app.
+ * the app, the website's hand-off page, which Android (or the page itself) hands to the app.
  */
 const returnUrl = () =>
-  isNative() ? AUTH_CALLBACK : `${window.location.origin}${window.location.pathname}`;
+  isNative() ? authReturnUrl() : `${window.location.origin}${window.location.pathname}`;
 
 export function createAccountApi(supabase: Supabase) {
   return {

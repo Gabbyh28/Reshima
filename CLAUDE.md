@@ -59,7 +59,7 @@ src/
     db/             Dexie schema + repositories (items, lists, settings, memory, trips) + outbox: the ONLY code
                     that touches IndexedDB
     platform/       web/native adapters: native (isNative), haptics, speech/ (web + native), invite (/join/CODE),
-                    deepLinks (app.petek.family://, App Links, system browser), backButton, share, print,
+                    deepLinks (sign-in returns to /auth/app: App Link, else a web hand-off page with an intent:// link), backButton, share, print,
                     wakeLock, appearance (theme vars + status bar), motion (reduced motion)
     theme/          themes (all colors, per theme), contrast (WCAG), text sizes
     suggest/        pure: purchases (record/undo/merge), autocomplete (frecency), due (median interval ×1.3),

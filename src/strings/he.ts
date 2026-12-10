@@ -52,6 +52,11 @@ export const he = {
   duplicateIncrease: (total: string) => `להגדיל ל-${total}`,
   duplicateAddAnyway: 'להוסיף שורה נפרדת',
   menu: 'תפריט',
+  // Signing in to the Android app from a browser
+  handoffTitle: 'חוזרים לאפליקציה',
+  handoffBody: 'הכניסה מוכנה. אם האפליקציה לא נפתחה מעצמה, הקישו על הכפתור.',
+  handoffOpen: 'פתיחה באפליקציה',
+  handoffExpired: 'הקישור כבר לא בתוקף. חוזרים לאפליקציה ומבקשים קישור חדש.',
   // Stage 7: shopping mode
   shoppingStart: 'אני בסופר 🛒',
   shoppingBanner: 'מצב קנייה · המסך נשאר דולק',

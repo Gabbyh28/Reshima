@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/join/:code", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/join/:code", "destination": "/index.html" },
+    { "source": "/auth/app", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/.well-known/assetlinks.json",

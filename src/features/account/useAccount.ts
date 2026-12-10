@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSetting, saveMe, setSetting } from '../../lib/db/settings';
-import { AUTH_CALLBACK, onDeepLink } from '../../lib/platform/deepLinks';
+import { isAuthCallback, onDeepLink } from '../../lib/platform/deepLinks';
 import { clearJoinCode, joinCodeFrom, rememberJoinCode } from '../../lib/platform/invite';
 import { AccountError, type AccountErrorCode, type Profile } from '../../lib/supabase/account';
 import type { Services } from '../../lib/supabase/services';
@@ -113,7 +113,7 @@ export function useAccount(services: Services) {
       onDeepLink((url) => {
         const code = joinCodeFrom(url);
         if (code) rememberJoinCode(code);
-        if (url.href.startsWith(AUTH_CALLBACK)) void run(() => account.completeRedirect(url));
+        if (isAuthCallback(url)) void run(() => account.completeRedirect(url));
       }),
     [account, run],
   );

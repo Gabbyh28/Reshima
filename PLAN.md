@@ -163,7 +163,7 @@
 > - ה-APK נבנה ב-GitHub Actions (`.github/workflows/android.yml`) בכל push, ומתפרסם כ-release בשם `android-latest` עם `petek.apk`. מספר הגרסה נלקח ממספר הריצה, ולכן כל גרסה מותקנת מעל הקודמת.
 > - חתימה: ה-keystore נמצא בריפו רק מוצפן (`android/keystore/petek.jks.enc`, AES-256). הסיסמה שמורה רק בסוד `ANDROID_KEYSTORE_PASSWORD` של GitHub. ה-SHA-256 של התעודה נמצא ב-`public/.well-known/assetlinks.json`.
 > - `appId: app.petek.family`. מימושים נייטיביים מאחורי הממשקים הקיימים ב-`lib/platform`: זיהוי דיבור (`@capacitor-community/speech-recognition`, עם תוצאות חלקיות), רטט (`@capacitor/haptics`), מסך דולק (`@capacitor-community/keep-awake`), שורת סטטוס בצבע הערכה, וכפתור Back שסוגר את ה-sheet העליון ואחרת ממזער את האפליקציה.
-> - התחברות באפליקציה: קישור המייל ו-Google חוזרים ל-`app.petek.family://auth?code=…`, ושם האפליקציה מחליפה את הקוד ב-session (PKCE). Google נפתח בדפדפן המערכת. קישורי הזמנה הם עכשיו `…/join/CODE` (`vercel.json`), ו-App Links פותחים אותם ישר באפליקציה. `?join=` עדיין עובד.
+> - התחברות באפליקציה: קישור המייל ו-Google חוזרים לדף באתר, `…/auth/app?code=…` (הדומיין כבר מורשה ב-Supabase). App Link פותח את האפליקציה, והיא מחליפה את הקוד ב-session (PKCE). אם בכל זאת נפתח דפדפן, הדף מעביר את הקוד לאפליקציה דרך קישור `intent://`, עם כפתור "פתיחה באפליקציה" כגיבוי. התיקון נוסף אחרי שבבדיקה על טלפון אמיתי הקישור נפתח בדפדפן. Google נפתח בדפדפן המערכת. קישורי הזמנה הם עכשיו `…/join/CODE` (`vercel.json`), ו-App Links פותחים אותם ישר באפליקציה. `?join=` עדיין עובד.
 > - אייקון ומסך פתיחה: `npm run android:assets` מרנדר אותם מ-`public/icon.svg`.
 > - ה-CLI של Capacitor דורש Node 24 (ה-CI משתמש בו). ה-Android SDK לא נגיש מסביבת הפיתוח, ולכן הבנייה עצמה נבדקת ב-CI.
 > - AAB לחנות Play: נדחה לשלב 9, אם יוחלט לפרסם.

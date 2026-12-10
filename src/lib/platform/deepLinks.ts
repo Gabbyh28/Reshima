@@ -4,8 +4,29 @@ import { isNative } from './native';
 
 /** The app's own address scheme (the same as its Android id). */
 export const APP_SCHEME = 'app.petek.family';
-/** Where sign-in (email link, Google) comes back to inside the app. */
+/** The app's own sign-in address (what the website's hand-off page opens). */
 export const AUTH_CALLBACK = `${APP_SCHEME}://auth`;
+
+/**
+ * Sign-in from the app comes back to this page of the website. Android opens the app for it
+ * (App Link); if a browser opens it instead, the page hands the code over to the app. It is on
+ * the website's own domain, which Supabase already allows as a redirect.
+ */
+export const WEB_AUTH_PATH = '/auth/app';
+
+export function authReturnUrl(): string {
+  return `${publicOrigin()}${WEB_AUTH_PATH}`;
+}
+
+/** Is this link the end of a sign-in (in either form)? */
+export function isAuthCallback(url: URL): boolean {
+  return url.href.startsWith(AUTH_CALLBACK) || url.pathname === WEB_AUTH_PATH;
+}
+
+/** An Android intent link that opens the app with the same query (the sign-in code). */
+export function appHandoffUrl(search: string): string {
+  return `intent://auth${search}#Intent;scheme=${APP_SCHEME};package=${APP_SCHEME};end`;
+}
 
 /**
  * Links that open the app: the sign-in callback, `app.petek.family://join/CODE`, and the
