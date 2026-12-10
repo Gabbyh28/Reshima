@@ -32,6 +32,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
+        // The sign-in hand-off page must always come fresh from the network, never from an
+        // older cached copy of the app that does not know it.
+        navigateFallbackDenylist: [/^\/auth\//],
       },
     }),
   ],

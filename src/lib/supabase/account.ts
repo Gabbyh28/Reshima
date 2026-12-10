@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { authReturnUrl, closeExternal, openExternal } from '../platform/deepLinks';
+import { AUTH_CALLBACK, authReturnUrl, closeExternal, openExternal } from '../platform/deepLinks';
 import { isNative } from '../platform/native';
 import { INK_IDS, type InkId } from '../types';
 import type { Supabase } from './client';
@@ -67,10 +67,15 @@ export function createAccountApi(supabase: Supabase) {
     },
 
     async signInWithGoogle(): Promise<void> {
-      // In the app, Google's page opens in the system browser and comes back by deep link.
+      // In the app, Google's page opens in a browser tab and comes straight back to the app's
+      // own address (a redirect to a custom scheme is handed to the app reliably; the website
+      // round trip is kept for email links, which open in any mail app or browser).
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: returnUrl(), skipBrowserRedirect: isNative() },
+        options: {
+          redirectTo: isNative() ? AUTH_CALLBACK : returnUrl(),
+          skipBrowserRedirect: isNative(),
+        },
       });
       if (error) fail(error);
       if (isNative() && data.url) await openExternal(data.url);
