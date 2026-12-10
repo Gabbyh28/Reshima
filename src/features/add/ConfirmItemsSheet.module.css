@@ -85,7 +85,7 @@
 }
 
 .select {
-  min-block-size: 2.5rem;
+  min-block-size: var(--tap);
   max-inline-size: 9.5rem;
   padding-inline: 0.4rem;
   border: 1.5px solid var(--hairline);

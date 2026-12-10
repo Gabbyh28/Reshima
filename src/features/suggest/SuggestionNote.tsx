@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { addItem } from '../../lib/db/items';
 import { snoozeSuggestion, stopSuggesting } from '../../lib/db/memory';
 import { haptic } from '../../lib/platform/haptics';
@@ -9,6 +9,7 @@ import { he } from '../../strings/he';
 import { useProductMemory, useWaitingKeys } from '../list/useListData';
 import styles from './SuggestionNote.module.css';
 import { HandText } from '../../components/common/HandText';
+import { useNow } from '../../hooks/useNow';
 
 interface SuggestionNoteProps {
   listId: string;
@@ -24,7 +25,7 @@ export function SuggestionNote({ listId, addedBy, onAdded }: SuggestionNoteProps
   const memories = useProductMemory();
   const waiting = useWaitingKeys('all');
   const showSnackbar = useUi((s) => s.showSnackbar);
-  const [now] = useState(() => Date.now());
+  const now = useNow();
   const suggestion = useMemo(
     () => (memories && waiting ? dueSuggestions(memories, waiting, now)[0] : undefined),
     [memories, waiting, now],

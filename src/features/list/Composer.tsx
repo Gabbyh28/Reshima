@@ -15,6 +15,7 @@ import { ConfirmItemsSheet } from '../add/ConfirmItemsSheet';
 import { VoiceInput } from '../add/VoiceInput';
 import { useProductMemory, useWaitingKeys } from './useListData';
 import styles from './Composer.module.css';
+import { useNow } from '../../hooks/useNow';
 
 interface ComposerProps {
   listId: string;
@@ -60,7 +61,7 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
   // Products written before that start with what is being typed ("2 חל" → חלב, חלה).
   const memories = useProductMemory();
   const waiting = useWaitingKeys(listId);
-  const [now] = useState(() => Date.now());
+  const now = useNow();
   const suggestions = useMemo(
     () => (single && memories ? completions(single.name, memories, waiting ?? new Set(), now) : []),
     [single, memories, waiting, now],

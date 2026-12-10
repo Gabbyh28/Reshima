@@ -51,13 +51,18 @@
 
 .quick {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.quick > * {
+  flex-shrink: 0;
 }
 
 .quickChip {
-  min-inline-size: 2.75rem;
-  min-block-size: 2.6rem;
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
   border: 1.5px dashed var(--hairline);
   border-radius: 999px;
   background: transparent;

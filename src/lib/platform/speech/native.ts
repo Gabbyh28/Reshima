@@ -1,5 +1,6 @@
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import type { PluginListenerHandle } from '@capacitor/core';
+import { quietRecognizerBeeps } from '../audio';
 import type { SpeechErrorCode, SpeechHandlers, SpeechRecognizer, SpeechSession } from './types';
 
 /**
@@ -32,10 +33,13 @@ export function createNativeSpeechRecognizer(language = 'he-IL'): SpeechRecogniz
       let ended = false;
       let aborted = false;
       const listeners: Promise<PluginListenerHandle>[] = [];
+      // Android's start and stop beeps are loud: soften them while listening.
+      const restoreVolume = quietRecognizerBeeps();
 
       const end = () => {
         if (ended) return;
         ended = true;
+        restoreVolume();
         if (!aborted && heard) handlers.onTranscript({ final: heard, interim: '' });
         void Promise.all(listeners).then((all) => all.forEach((l) => void l.remove()));
         handlers.onEnd();

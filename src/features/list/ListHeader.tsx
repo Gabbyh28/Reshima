@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import type { Member, ShoppingList } from '../../lib/types';
 import { he } from '../../strings/he';
 import styles from './ListHeader.module.css';
@@ -51,6 +51,13 @@ export function ListHeader({
   onExitShopping,
   othersShopping,
 }: ListHeaderProps) {
+  // Keep the active list's tab in view (after returning from a sheet the strip may have scrolled).
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    tabsRef.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [activeListId]);
   const inks = (
     <ul className={styles.inks} aria-label={he.familyInks}>
       {members.map((member) => (
@@ -73,7 +80,7 @@ export function ListHeader({
         )}
       </div>
 
-      <nav className={styles.tabs} aria-label={he.lists}>
+      <nav ref={tabsRef} className={styles.tabs} aria-label={he.lists}>
         {lists.map((list) => (
           <button
             key={list.id}

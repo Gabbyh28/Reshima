@@ -55,7 +55,7 @@ test('at the store: screen on, bought items fold, then the sheet is torn off', a
   page,
 }, testInfo) => {
   await page.getByRole('button', { name: 'אני בסופר 🛒' }).click();
-  await expect(page.getByText('מצב קנייה · המסך נשאר דולק')).toBeVisible();
+  await expect(page.getByText('המסך נשאר דולק')).toBeVisible();
   for (const name of ['חלב', 'מלפפון']) {
     await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
   }

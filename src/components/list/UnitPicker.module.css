@@ -20,8 +20,8 @@
 .chip span {
   display: grid;
   place-items: center;
-  min-inline-size: 3rem;
-  min-block-size: 2.6rem;
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
   padding-inline: 0.7rem;
   border: 1.5px dashed var(--hairline);
   border-radius: 999px 900px 999px 950px;

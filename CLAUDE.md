@@ -105,6 +105,9 @@ scripts/            generate-icons.mjs (PWA), generate-android-assets.mjs (launc
 - **זיכרון מוצרים** (`ProductMemory`, לפי שם מנורמל): מחלקה, יחידה, תדירות, קבוע, קניות, השתקת הצעות. כותבים רק דרך `updateMemory` ב-`lib/db/items.ts` (בתוך טרנזקציה עם `productMemory` ו-`outbox`). כל השאר LWW, אבל `purchases` מתאחד בין טלפונים.
 - **השרת לא סומך על הלקוח:** `updated_at`, `added_by` ו-`household_id` נקבעים בטריגרים. בית, הזמנה והצטרפות רק דרך RPC.
 - **Sheet פותח Sheet:** פשוט קוראים ל-`openSheet` עם הסוג החדש. `Sheet` מדווח `onClose` רק על סגירה של המשתמש, ולא על סגירה בגלל ש-`open` הפך ל-false.
+- **ביקורת מסכים** (`tests/e2e/audit.spec.ts`, חלק מ-`npm run e2e`): עוברת על כל המסכים ב-6 צירופים של ערכה וגודל טקסט. היא נכשלת על גלילה הצידה, על כפתור קטן מ-44px ועל שגיאה בקונסול, ושומרת צילומי מסך. רכיב חדש מקבל `min-block-size: var(--tap)`.
+- **שורה בפתק:** שם ארוך נשבר לשתי שורות. כל שורת טקסט בגובה `--line` בדיוק, ולכן השורה נשארת על הקווים. בודקים עם `offsetHeight`, כי הדף מוטה ב-0.5° וה-bounding box מוגדל.
+- **עדכון גרסה:** ה-service worker במצב `prompt`. גרסה חדשה מוחלת כשהאפליקציה יוצאת מהמסך (`main.tsx`), ולא באמצע הקלדה. `/auth/*` לא מוגש מה-cache.
 - **בדיקות:** ה-`.env` לא משפיע על הבדיקות (vitest ו-`npm run e2e` מאפסים את משתני Supabase). `resetDb()` ב-`beforeEach`. Testing Library מנרמל רווחים (גם nbsp), ולכן מחפשים טקסט עם רווח רגיל.
 
 ## פקודות
@@ -148,7 +151,7 @@ npm run android:assets   # re-render launcher icons + splash from public/icon.sv
 - **גישה לנתונים** רק דרך `lib/db` (repositories). רכיבים לא ניגשים ישירות ל-Dexie או ל-Supabase. כל כתיבה עוברת דרך שכבה שמעדכנת גם את ה-outbox.
 - **מזהים:** `crypto.randomUUID()` בצד הלקוח, וכל פעולה מול השרת אידמפוטנטית.
 - **פלטפורמה:** אין קריאה ישירה ל-API של Capacitor או של הדפדפן מתוך רכיבים, רק דרך `lib/platform`. כל adapter בודק `isNative()` ובוחר מימוש. קישורים שמשתפים עם אחרים נבנים מ-`publicOrigin()` (`VITE_PUBLIC_URL`), כי בתוך האפליקציה הכתובת היא localhost.
-- **Android:** אחרי שינוי ב-`AndroidManifest.xml` או ב-`build.gradle` אין דרך לבנות כאן (ה-SDK חסום). בודקים את ריצת ה-CI. הסוד היחיד הוא `ANDROID_KEYSTORE_PASSWORD` ב-GitHub. ה-keystore המפוענח לעולם לא נכנס ל-git.
+- **Android:** קוד נייטיבי משלנו נמצא ב-`android/app/src/main/java/app/petek/family/`: `PrintPlugin` (הדפסה דרך PrintManager, כי `window.print` לא עובד ב-WebView) ו-`AudioPlugin` (מנמיך את צפצופי מזהה הדיבור בזמן האזנה ומחזיר את הווליום). רושמים אותם ב-`MainActivity`. אחרי שינוי ב-`AndroidManifest.xml` או ב-`build.gradle` אין דרך לבנות כאן (ה-SDK חסום). בודקים את ריצת ה-CI. הסוד היחיד הוא `ANDROID_KEYSTORE_PASSWORD` ב-GitHub. ה-keystore המפוענח לעולם לא נכנס ל-git.
 - **RTL:** רק תכונות CSS לוגיות (`margin-inline-start`, `inset-inline-end`, `text-align: start`). אסור `left`/`right` מלבד מקרים מוצדקים עם הערה. מחוות ואנימציות מתחשבות בכיוון. מספרים, יחידות ומותגים באנגלית עטופים ב-`<bdi>` או ב-`unicode-bidi: isolate`.
 - **טקסטים:** כל מחרוזת למשתמש נמצאת ב-`src/strings/he.ts`, בלי מחרוזות קשיחות בתוך JSX.
 - **נגישות:** מטרות לחיצה של 48px לפחות, תוויות ARIA בעברית, ניגודיות AA בשני המצבים, תמיכה ב-`prefers-reduced-motion` ובהגדלת טקסט.

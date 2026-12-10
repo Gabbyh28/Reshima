@@ -59,7 +59,7 @@ export const he = {
   handoffExpired: 'הקישור כבר לא בתוקף. חוזרים לאפליקציה ומבקשים קישור חדש.',
   // Stage 7: shopping mode
   shoppingStart: 'אני בסופר 🛒',
-  shoppingBanner: 'מצב קנייה · המסך נשאר דולק',
+  shoppingBanner: 'המסך נשאר דולק',
   shoppingDone: 'סיימתי',
   shoppingExit: 'יציאה',
   shoppingExitLabel: 'יציאה ממצב קנייה בלי לסיים',

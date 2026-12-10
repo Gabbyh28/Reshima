@@ -1,6 +1,7 @@
 .row {
   position: relative;
-  block-size: var(--line);
+  /* One ruled line, or two for a long name (see .nameText). */
+  min-block-size: var(--line);
   color: var(--ink);
   touch-action: pan-y;
   user-select: none;
@@ -57,7 +58,7 @@
   align-items: flex-end;
   gap: 0.5rem;
   min-inline-size: 0;
-  padding: 0 0 0.35rem;
+  padding: 0;
   border: none;
   background: none;
   color: inherit;
@@ -74,11 +75,21 @@
 }
 
 .nameText {
-  display: block;
-  padding-block: 0.2rem;
-  white-space: nowrap;
+  position: relative;
+  /*
+   * Every line of the name is exactly one ruled line tall, so a two-line name makes the row
+   * exactly two lines tall and the writing stays on the rules. The shift puts the letters on
+   * the rule rather than in the middle of the line.
+   */
+  inset-block-start: 0.42em;
+  line-height: var(--line);
   overflow: hidden;
-  text-overflow: ellipsis;
+  /* A long name wraps onto the next ruled line instead of being cut to "גבינ…". */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 /* Written in letter by letter, starting at the right edge like a Hebrew writer. */
@@ -124,7 +135,7 @@
 }
 
 .stepper {
-  inline-size: 2.4rem;
+  inline-size: var(--tap);
   font-family: var(--font-num);
   font-size: 1.35rem;
   line-height: 1;

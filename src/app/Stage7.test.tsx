@@ -78,7 +78,7 @@ describe('at the store', () => {
     await addItem(user, 'חלב');
     await addItem(user, 'גבינה');
     await user.click(screen.getByRole('button', { name: 'אני בסופר 🛒' }));
-    expect(await screen.findByText('מצב קנייה · המסך נשאר דולק')).toBeInTheDocument();
+    expect(await screen.findByText('המסך נשאר דולק')).toBeInTheDocument();
     await waitFor(() => expect(request).toHaveBeenCalledWith('screen'));
 
     await user.click(screen.getByRole('button', { name: /^חלב/ }));
