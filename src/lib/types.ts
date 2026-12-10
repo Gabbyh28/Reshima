@@ -52,8 +52,39 @@ export interface ShoppingList {
 /** What the household taught the app about a product (keyed by normalized name). */
 export interface ProductMemory {
   key: string;
+  /** The name as last written, for autocomplete and suggestions (the key is normalized). */
+  displayName?: string;
   department?: DepartmentId;
   unit?: UnitId;
   timesAdded: number;
   lastAddedAt: number;
+  /** A staple ("קבוע"): one tap puts all staples back on the list. */
+  isStaple?: boolean;
+  stapleQuantity?: number;
+  /** When it was crossed out as bought (epoch ms), oldest first; at most MAX_PURCHASES. */
+  purchases?: number[];
+  /** "Not now": no suggestion before this time. */
+  snoozedUntil?: number;
+  /** "Don't suggest": never suggested again. */
+  neverSuggest?: boolean;
+}
+
+/** One product in an archived trip. */
+export interface TripItem {
+  name: string;
+  quantity: number;
+  unit: UnitId;
+  department: DepartmentId;
+  addedBy: string;
+}
+
+/** A finished shopping trip, kept in the archive as an old note. */
+export interface ShoppingTrip {
+  id: string;
+  listId: string;
+  listName: string;
+  finishedAt: number;
+  finishedBy: string;
+  bought: TripItem[];
+  missing: TripItem[];
 }

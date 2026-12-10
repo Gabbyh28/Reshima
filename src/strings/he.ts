@@ -52,6 +52,60 @@ export const he = {
   duplicateIncrease: (total: string) => `להגדיל ל-${total}`,
   duplicateAddAnyway: 'להוסיף שורה נפרדת',
   menu: 'תפריט',
+  // Stage 6: autocomplete
+  completionsLabel: 'השלמות',
+  completionAdd: (name: string) => `להוסיף ${name}`,
+  // Staples
+  staple: 'קבוע',
+  stapleMark: '★',
+  stapleToggle: 'מוצר קבוע ★',
+  stapleHint: 'מוצרים קבועים חוזרים לפתק בלחיצה אחת.',
+  staplesTitle: 'הקבועים',
+  staplesMenu: 'הקבועים',
+  staplesEmpty:
+    'עוד אין מוצרים קבועים. מסמנים מוצר כקבוע במסך העריכה שלו (הקשה על הכמות), ואז מוסיפים את כולם מכאן בלחיצה אחת.',
+  staplesAlreadyThere: 'כבר בפתק',
+  staplesAdd: (count: number) => (count === 1 ? 'להוסיף מוצר אחד' : `להוסיף ${count} מוצרים`),
+  staplesAllThere: 'כל הקבועים כבר בפתק.',
+  staplesUnstar: (name: string) => `להוציא את ${name} מהקבועים`,
+  addStaples: (count: number) => `להוסיף את הקבועים (${count})`,
+  addedCount: (count: number) => (count === 1 ? 'נוסף מוצר אחד' : `נוספו ${count} מוצרים`),
+  // Smart suggestions
+  suggestionLabel: 'הצעה',
+  suggestion: (name: string, interval: number, elapsed: number) =>
+    `בדרך כלל קונים ${name} ${everyDays(interval)}, ${sinceDays(elapsed)}. להוסיף?`,
+  suggestionYes: 'כן',
+  suggestionLater: 'לא עכשיו',
+  suggestionNever: 'אל תציע',
+  suggestionAdded: (name: string) => `${name} נוסף לפתק`,
+  // Finishing a trip and the archive
+  finishMenu: 'סיום קנייה',
+  finishTitle: 'סיום קנייה',
+  finishSummary: (bought: number, missing: number) =>
+    `${bought === 1 ? 'נקנה מוצר אחד' : `נקנו ${bought} מוצרים`}${
+      missing === 0 ? '' : missing === 1 ? ', ומוצר אחד היה חסר' : `, ו-${missing} היו חסרים`
+    }.`,
+  finishHint: 'מה שנקנה יורד מהפתק ונשמר בארכיון. מה שהיה חסר נשאר בפתק לפעם הבאה.',
+  finishNothing: 'עוד לא סימנתם שום דבר כנקנה או כחסר בפתק הזה.',
+  finishAction: 'לסיים ולשמור בארכיון',
+  finishDone: 'הפתק נשמר בארכיון',
+  archiveMenu: 'ארכיון',
+  archiveTitle: 'ארכיון',
+  archiveEmpty: 'הארכיון ריק. בסוף כל קנייה בוחרים "סיום קנייה" בתפריט, והפתק נשמר כאן.',
+  archiveTripLabel: (list: string, date: string) => `${list}, ${date}`,
+  archiveTripMeta: (who: string, bought: number, missing: number) =>
+    `${who} · ${bought} נקנו${missing ? ` · ${missing} חסרו` : ''}`,
+  archiveBought: 'נקנה',
+  archiveMissing: 'היה חסר',
+  archiveBack: 'חזרה לארכיון',
+  archiveSelectAll: 'לבחור הכול',
+  archiveCopy: (count: number) =>
+    count === 0
+      ? 'בוחרים מה להעתיק'
+      : count === 1
+        ? 'להעתיק מוצר אחד לפתק'
+        : `להעתיק ${count} מוצרים לפתק`,
+  someone: 'מישהו',
   print: 'הדפסה',
   printTitle: 'הדפסת רשימה',
   printHint: 'דף לבן וחסכוני בדיו, עם משבצת לסימון ליד כל מוצר.',
@@ -191,3 +245,13 @@ export const he = {
     tray: 'מגש',
   } satisfies Record<UnitId, string>,
 } as const;
+
+/** "כל יום", "כל יומיים", "כל 5 ימים". */
+function everyDays(days: number): string {
+  return days === 1 ? 'כל יום' : days === 2 ? 'כל יומיים' : `כל ${days} ימים`;
+}
+
+/** "עבר יום", "עברו יומיים", "עברו 7 ימים". */
+function sinceDays(days: number): string {
+  return days === 1 ? 'עבר יום' : days === 2 ? 'עברו יומיים' : `עברו ${days} ימים`;
+}

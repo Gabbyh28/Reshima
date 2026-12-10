@@ -41,7 +41,7 @@ describe('the list screen', () => {
     const dairy = await screen.findByRole('region', { name: 'מוצרי חלב' });
     expect(within(dairy).getByText('חלב')).toBeInTheDocument();
     expect(screen.getByLabelText('שם המוצר')).toHaveValue('');
-    expect(screen.getByText('נשארו 1')).toBeInTheDocument();
+    expect(screen.getByText(/נשארו/)).toHaveTextContent('נשארו 1');
   });
 
   it('adds with a chosen quantity and unit', async () => {
@@ -186,6 +186,8 @@ describe('the list screen', () => {
     await user.click(within(dialog).getByRole('button', { name: 'הוסף הכול (3)' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await screen.findByText('מלפפון');
+    await waitFor(() => expect(rowOf('חלב')).toHaveTextContent("3 יח'"));
     expect(rowOf('מלפפון')).toHaveTextContent("3 יח'");
     expect(rowOf('חלב')).toHaveTextContent("3 יח'");
     expect(within(screen.getByRole('region', { name: 'ניקיון' })).getByText('מברג')).toBeVisible();

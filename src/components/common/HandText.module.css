@@ -1,0 +1,5 @@
+.number {
+  font-family: var(--font-num);
+  font-size: 0.82em;
+  font-weight: 500;
+}

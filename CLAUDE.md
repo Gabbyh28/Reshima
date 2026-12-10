@@ -35,11 +35,14 @@ src/
   components/       presentational, reusable
     paper/          PaperSheet, Tape
     list/           ItemRow (gestures, animations), DepartmentSection, PenStrike, QuantityInput, UnitPicker
-    common/         Sheet (native <dialog>), Snackbar
+    common/         Sheet (native <dialog>), Snackbar, HandText (digits in the number font)
   features/         screens + their hooks
     list/           ListScreen, ListHeader (tabs), Composer (live parse preview), ItemEditor,
                     DepartmentOrderSheet (lazy), NewListSheet, MenuSheet, EmptyNote, useListData, useItemActions
     print/          PrintSheet (choose lists), PrintView (portal outside #root, shown only in @media print)
+    staples/        StaplesSheet (add every starred product missing from the list)
+    suggest/        SuggestionNote (the yellow slip: yes / not now / don't suggest)
+    archive/        FinishSheet (finish a trip → archive), ArchiveSheet (old notes, copy items back)
     account/        useAccount (signedOut → profile → household → ready), useSync (engine + realtime + presence),
                     AccountGate, SignInScreen, ProfileScreen (name + InkPicker), HouseholdScreen, FamilySheet
     add/            ConfirmItemsSheet ("מה הבנתי", shared by typing and voice), VoiceInput (mic + listening
@@ -49,8 +52,11 @@ src/
     text/           normalizeName / cleanName
     departments/    ids and default order, dictionary, classifyProduct
     list/           grouping, quantity steps and parsing, formatting, print pages
-    db/             Dexie schema + repositories (items, lists, settings) + outbox: the ONLY code that touches IndexedDB
+    db/             Dexie schema + repositories (items, lists, settings, memory, trips) + outbox: the ONLY code
+                    that touches IndexedDB
     platform/       web/native adapters: haptics, speech/, invite (?join= link), share, print; wakeLock later
+    suggest/        pure: purchases (record/undo/merge), autocomplete (frecency), due (median interval ×1.3),
+                    staples
     ai/             refine.ts: the AI second opinion (Edge Function call, zod validation, timeout, local fallback)
     parser/         Hebrew free-text parser (see below)
     sync/           backend-agnostic: rows (zod + mappers), push, merge, pull, adopt, SyncEngine; Remote interface
@@ -87,6 +93,7 @@ android/            (stage 8) created by Capacitor
 - **הגדרות:** טבלת key/value אחת. כל מפתח, הטיפוס שלו וברירת המחדל מוגדרים ב-`Settings` / `DEFAULT_SETTINGS` (`lib/db/settings.ts`).
 - **אנימציה רק על שינוי:** שורה מזהה שינוי סטטוס בעזרת state של "הסטטוס הקודם", לא ב-ref, כדי לא לשבור את כללי ה-lint של react-hooks. מכיוון שסידור מחדש מזיז אלמנטים ב-DOM ומפעיל מחדש אנימציות CSS, אנימציה חד-פעמית נכבית ב-`onAnimationEnd`.
 - **סנכרון:** Dexie הוא מקור האמת. כל כתיבה ב-`lib/db` מוסיפה פעולה ל-`outbox` באותה טרנזקציה (רק כשיש בית). כמות משתנה תמיד כ-delta (`addToQuantity` ← `increment_qty`), לא כערך מוחלט. שורות מהשרת עוברות `mergeRows`, ששומר על שינויים מקומיים שעוד לא נדחפו. טבלה או עמודה חדשה: migration, אחר כך `npm run db:types`, ואז schema ב-`sync/rows.ts`.
+- **זיכרון מוצרים** (`ProductMemory`, לפי שם מנורמל): מחלקה, יחידה, תדירות, קבוע, קניות, השתקת הצעות. כותבים רק דרך `updateMemory` ב-`lib/db/items.ts` (בתוך טרנזקציה עם `productMemory` ו-`outbox`). כל השאר LWW, אבל `purchases` מתאחד בין טלפונים.
 - **השרת לא סומך על הלקוח:** `updated_at`, `added_by` ו-`household_id` נקבעים בטריגרים. בית, הזמנה והצטרפות רק דרך RPC.
 - **Sheet פותח Sheet:** פשוט קוראים ל-`openSheet` עם הסוג החדש. `Sheet` מדווח `onClose` רק על סגירה של המשתמש, ולא על סגירה בגלל ש-`open` הפך ל-false.
 - **בדיקות:** ה-`.env` לא משפיע על הבדיקות (vitest ו-`npm run e2e` מאפסים את משתני Supabase). `resetDb()` ב-`beforeEach`. Testing Library מנרמל רווחים (גם nbsp), ולכן מחפשים טקסט עם רווח רגיל.

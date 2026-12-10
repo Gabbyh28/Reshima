@@ -1,7 +1,13 @@
 import type { RealtimeHandlers, SyncTable } from '../sync/remote';
 import type { Supabase } from './client';
 
-const LIVE_TABLES: readonly SyncTable[] = ['items', 'lists', 'profiles'];
+const LIVE_TABLES: readonly SyncTable[] = [
+  'items',
+  'lists',
+  'profiles',
+  'product_memory',
+  'shopping_trips',
+];
 
 /** Live row changes for the household (RLS applies to Realtime too). */
 export function subscribeHousehold(supabase: Supabase) {

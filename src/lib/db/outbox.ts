@@ -1,5 +1,5 @@
 import type { DepartmentId } from '../departments/departments';
-import type { Item, ProductMemory, ShoppingList } from '../types';
+import type { Item, ProductMemory, ShoppingList, ShoppingTrip } from '../types';
 import { db } from './db';
 
 /**
@@ -18,7 +18,9 @@ export type OutboxOp =
   | { kind: 'insertList'; list: ShoppingList }
   | { kind: 'patchList'; id: string; fields: Partial<Pick<ShoppingList, 'name' | 'sortOrder'>> }
   | { kind: 'upsertMemory'; memory: ProductMemory }
-  | { kind: 'setDepartmentOrder'; order: DepartmentId[] };
+  | { kind: 'setDepartmentOrder'; order: DepartmentId[] }
+  /** Archived trips never change once written. */
+  | { kind: 'insertTrip'; trip: ShoppingTrip };
 
 export type ItemPatch = Partial<
   Pick<Item, 'name' | 'quantity' | 'unit' | 'department' | 'status' | 'listId'>
@@ -65,7 +67,7 @@ export async function enqueue(op: OutboxOp): Promise<void> {
 
 /** The entity an operation is about, for rebasing remote rows over pending local changes. */
 export function entityOf(op: OutboxOp): {
-  entity: 'item' | 'list' | 'memory' | 'household';
+  entity: 'item' | 'list' | 'memory' | 'household' | 'trip';
   id: string;
 } {
   switch (op.kind) {
@@ -84,5 +86,7 @@ export function entityOf(op: OutboxOp): {
       return { entity: 'memory', id: op.memory.key };
     case 'setDepartmentOrder':
       return { entity: 'household', id: 'household' };
+    case 'insertTrip':
+      return { entity: 'trip', id: op.trip.id };
   }
 }

@@ -129,3 +129,24 @@
 .delete {
   margin-inline-start: auto;
 }
+
+.staple {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.staple input {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  accent-color: var(--ink-blue);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}

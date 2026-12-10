@@ -141,3 +141,32 @@
     opacity: 1;
   }
 }
+
+/* Products written before: one tap writes them. */
+.completions {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 0.4rem;
+  padding: 0 0 0.1rem;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.completion {
+  min-block-size: 3rem;
+  padding: 0.1rem 0.9rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px 900px 999px 950px;
+  background: var(--paper);
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-blue);
+  cursor: pointer;
+}
+
+.completion:active {
+  scale: 0.96;
+}

@@ -5,6 +5,8 @@ import { QuantityInput } from '../../components/list/QuantityInput';
 import { UnitPicker } from '../../components/list/UnitPicker';
 import { db } from '../../lib/db/db';
 import { updateItemDetails, type ItemDetails } from '../../lib/db/items';
+import { setStaple } from '../../lib/db/memory';
+import { normalizeName } from '../../lib/text/normalize';
 import { DEPARTMENT_IDS, type DepartmentId } from '../../lib/departments/departments';
 import { cleanName } from '../../lib/text/normalize';
 import type { Item, ItemStatus } from '../../lib/types';
@@ -21,30 +23,46 @@ export function ItemEditor() {
   const sheet = useUi((s) => s.sheet);
   const closeSheet = useUi((s) => s.closeSheet);
   const itemId = sheet.kind === 'editItem' ? sheet.itemId : undefined;
-  const item = useLiveQuery(() => (itemId ? db.items.get(itemId) : undefined), [itemId]);
+  const loaded = useLiveQuery(async () => {
+    const item = itemId ? await db.items.get(itemId) : undefined;
+    const memory = item ? await db.productMemory.get(normalizeName(item.name)) : undefined;
+    return { item, isStaple: memory?.isStaple ?? false };
+  }, [itemId]);
+  const item = loaded?.item;
   const open = sheet.kind === 'editItem' && item !== undefined;
 
   return (
     <Sheet open={open} title={he.editItem} onClose={closeSheet}>
-      {open && <EditorForm key={item.id} item={item} focus={sheet.focus} onDone={closeSheet} />}
+      {open && (
+        <EditorForm
+          key={item.id}
+          item={item}
+          isStaple={loaded?.isStaple ?? false}
+          focus={sheet.focus}
+          onDone={closeSheet}
+        />
+      )}
     </Sheet>
   );
 }
 
 interface EditorFormProps {
   item: Item;
+  isStaple: boolean;
   focus: 'name' | 'quantity';
   onDone: () => void;
 }
 
-function EditorForm({ item, focus, onDone }: EditorFormProps) {
+function EditorForm({ item, isStaple, focus, onDone }: EditorFormProps) {
   const ids = {
     name: useId(),
     quantity: useId(),
     department: useId(),
     unit: useId(),
     status: useId(),
+    staple: useId(),
   };
+  const [staple, setStapleDraft] = useState(isStaple);
   const showSnackbar = useUi((s) => s.showSnackbar);
   const deleteItem = useDeleteItem();
   const [draft, setDraft] = useState<Omit<ItemDetails, 'quantity'> & { quantity: number | null }>({
@@ -62,6 +80,9 @@ function EditorForm({ item, focus, onDone }: EditorFormProps) {
     if (draft.quantity === null) return showSnackbar({ message: he.invalidQuantity });
     try {
       await updateItemDetails(item.id, { ...draft, quantity: draft.quantity });
+      if (staple || isStaple) {
+        await setStaple(draft.name, staple, { quantity: draft.quantity, unit: draft.unit });
+      }
       onDone();
     } catch {
       showSnackbar({ message: he.errorGeneric });
@@ -148,6 +169,19 @@ function EditorForm({ item, focus, onDone }: EditorFormProps) {
           ))}
         </div>
       </fieldset>
+
+      <div className={styles.field}>
+        <label className={styles.staple} htmlFor={ids.staple}>
+          <input
+            id={ids.staple}
+            type="checkbox"
+            checked={staple}
+            onChange={(e) => setStapleDraft(e.target.checked)}
+          />
+          <span>{he.stapleToggle}</span>
+        </label>
+        <p className={styles.hint}>{he.stapleHint}</p>
+      </div>
 
       <div className={styles.actions}>
         <button type="submit" className="btn btn-primary">

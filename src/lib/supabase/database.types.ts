@@ -220,9 +220,15 @@ export type Database = {
       product_memory: {
         Row: {
           department: string | null;
+          display_name: string | null;
           household_id: string;
+          is_staple: boolean;
           key: string;
           last_added_at: string | null;
+          never_suggest: boolean;
+          purchases: string[];
+          snoozed_until: string | null;
+          staple_quantity: number | null;
           times_added: number;
           unit: string | null;
           updated_at: string;
@@ -230,18 +236,30 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           department?: string | null;
+          display_name?: string | null;
           household_id: string;
+          is_staple?: boolean;
           key: string;
           last_added_at?: string | null;
+          never_suggest?: boolean;
+          purchases?: string[];
+          snoozed_until?: string | null;
+          staple_quantity?: number | null;
           times_added?: number;
           unit?: string | null;
           updated_at?: string;
         };
         Update: {
           department?: string | null;
+          display_name?: string | null;
           household_id?: string;
+          is_staple?: boolean;
           key?: string;
           last_added_at?: string | null;
+          never_suggest?: boolean;
+          purchases?: string[];
+          snoozed_until?: string | null;
+          staple_quantity?: number | null;
           times_added?: number;
           unit?: string | null;
           updated_at?: string;
@@ -285,6 +303,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: 'profiles_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      shopping_trips: {
+        Row: {
+          finished_at: string;
+          finished_by: string | null;
+          household_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          list_id: string;
+          list_name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          finished_at: string;
+          finished_by?: string | null;
+          household_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          list_id: string;
+          list_name: string;
+          updated_at?: string;
+        };
+        Update: {
+          finished_at?: string;
+          finished_by?: string | null;
+          household_id?: string;
+          id?: string;
+          items?: NonNullable<Json>;
+          list_id?: string;
+          list_name?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'shopping_trips_household_id_fkey';
             columns: ['household_id'];
             isOneToOne: false;
             referencedRelation: 'households';

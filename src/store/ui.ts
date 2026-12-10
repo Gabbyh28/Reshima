@@ -14,7 +14,10 @@ type Sheet =
   | { kind: 'newList' }
   | { kind: 'family' }
   | { kind: 'menu' }
-  | { kind: 'print' };
+  | { kind: 'print' }
+  | { kind: 'staples' }
+  | { kind: 'finish' }
+  | { kind: 'archive' };
 
 interface UiState {
   sheet: Sheet;

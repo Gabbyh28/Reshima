@@ -6,6 +6,7 @@ import {
 import type { Member } from '../types';
 import { db } from './db';
 import { enqueue } from './outbox';
+import type { SyncTable } from '../sync/remote';
 
 /** Every setting with its type and default. Add new settings here. */
 export interface Settings {
@@ -16,7 +17,7 @@ export interface Settings {
   /** The household this device syncs with; `null` while local-only. */
   householdId: string | null;
   /** Server `updated_at` of the newest row pulled, per table (the catch-up cursor). */
-  syncCursors: Partial<Record<'items' | 'lists' | 'product_memory' | 'profiles', string>>;
+  syncCursors: Partial<Record<SyncTable, string>>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

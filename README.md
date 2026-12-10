@@ -34,6 +34,8 @@ npm run dev        # http://localhost:5173
 
 ![דף מודפס](docs/screenshots/print-sample.png)
 
+![הצעה חכמה וקבועים](docs/screenshots/stage6-suggestion.png)
+
 ## הוספה בקול ושכבת ה-AI
 
 - הקול משתמש ב-Web Speech API (עברית). הוא עובד ב-Chrome, ב-Edge וב-Safari, ודורש רשת והרשאת מיקרופון. בדפדפן שלא תומך מוצגת הודעה, ואפשר להקליד.
@@ -44,7 +46,7 @@ npm run dev        # http://localhost:5173
 בלי קובץ `.env` האפליקציה עובדת על המכשיר בלבד. כדי לשתף את הפתק:
 
 1. מעתיקים את `.env.example` ל-`.env` וממלאים בו את ה-URL וה-anon key של הפרויקט (שניהם ציבוריים).
-2. `npx supabase link --project-ref <ref>` ואז `npx supabase db push`, כדי ליצור את הטבלאות וההרשאות.
+2. `npx supabase link --project-ref <ref>` ואז `npx supabase db push`, כדי ליצור את הטבלאות וההרשאות. אפשר גם להריץ את קובצי `supabase/migrations/*.sql` לפי הסדר ב-SQL Editor של Supabase.
 3. ב-Supabase: Authentication → URL Configuration. ה-Site URL הוא כתובת האתר, ובכתובות ההפניה מוסיפים גם `http://localhost:5173`.
 4. כניסה עם Google: יוצרים OAuth Client ב-Google Cloud עם ה-redirect `https://<ref>.supabase.co/auth/v1/callback`, ומפעילים את Google ב-Authentication → Providers.
 5. שכבת ה-AI: `npx supabase secrets set ANTHROPIC_API_KEY=...` ואז `npx supabase functions deploy parse-items`.

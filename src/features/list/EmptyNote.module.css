@@ -42,3 +42,17 @@
   stroke-linejoin: round;
   opacity: 0.6;
 }
+
+.staples {
+  min-block-size: 3rem;
+  margin-block-start: 0.5rem;
+  padding-inline: 0.75rem;
+  border: none;
+  background: none;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  color: var(--ink-blue);
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}

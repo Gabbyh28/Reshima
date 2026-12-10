@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { ItemPatch, OutboxEntry } from '../db/outbox';
 import { RemoteError, type Remote, type SyncTable } from '../sync/remote';
-import { itemToRow, listToRow, memoryToRow } from '../sync/rows';
+import { itemToRow, listToRow, memoryToRow, tripToRow } from '../sync/rows';
 import type { Supabase } from './client';
 
 const PAGE = 1000;
@@ -75,6 +75,13 @@ export function createSupabaseRemote(supabase: Supabase): Remote {
               await supabase
                 .from('product_memory')
                 .upsert(memoryToRow(op.memory, householdId), { onConflict: 'household_id,key' }),
+            );
+          case 'insertTrip':
+            return check(
+              await supabase.from('shopping_trips').upsert(tripToRow(op.trip, householdId), {
+                onConflict: 'id',
+                ignoreDuplicates: true,
+              }),
             );
           case 'setDepartmentOrder':
             return check(

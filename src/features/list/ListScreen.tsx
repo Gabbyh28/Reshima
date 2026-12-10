@@ -16,7 +16,13 @@ import { MenuSheet } from './MenuSheet';
 import { PrintSheet } from '../print/PrintSheet';
 import { NewListSheet } from './NewListSheet';
 import { useItemActions } from './useItemActions';
-import { useListItems, useMembers } from './useListData';
+import { useListItems, useMembers, useProductMemory } from './useListData';
+import { StaplesSheet } from '../staples/StaplesSheet';
+import { SuggestionNote } from '../suggest/SuggestionNote';
+import { FinishSheet } from '../archive/FinishSheet';
+import { ArchiveSheet } from '../archive/ArchiveSheet';
+import { splitStaples } from '../../lib/suggest/staples';
+import { normalizeName } from '../../lib/text/normalize';
 import { useSyncState } from '../../store/sync';
 import { he } from '../../strings/he';
 import styles from './ListScreen.module.css';
@@ -61,6 +67,17 @@ export function ListScreen({
     [items, settings.departmentOrder],
   );
   const leftToBuy = items?.filter((item) => item.status === 'toBuy').length ?? 0;
+  const memories = useProductMemory();
+  const staples = useMemo(
+    () => new Set((memories ?? []).filter((m) => m.isStaple).map((m) => m.key)),
+    [memories],
+  );
+  const staplesToAdd = useMemo(() => {
+    const waiting = new Set(
+      (items ?? []).filter((i) => i.status !== 'bought').map((i) => normalizeName(i.name)),
+    );
+    return splitStaples(memories ?? [], waiting).missing.length;
+  }, [memories, items]);
 
   const revealDepartments = (departments: DepartmentId[]) => {
     for (const department of new Set(departments)) {
@@ -87,7 +104,17 @@ export function ListScreen({
           />
         }
       >
-        {items && items.length === 0 && <EmptyNote />}
+        <SuggestionNote
+          listId={activeList.id}
+          addedBy={settings.me.id}
+          onAdded={revealDepartments}
+        />
+        {items && items.length === 0 && (
+          <EmptyNote
+            staplesToAdd={staplesToAdd}
+            onAddStaples={() => openSheet({ kind: 'staples' })}
+          />
+        )}
         {groups.map((group) => (
           <DepartmentSection
             key={group.department}
@@ -96,6 +123,7 @@ export function ListScreen({
             collapsed={settings.collapsedDepartments.includes(group.department)}
             onToggleCollapsed={() => void toggleCollapsed(group.department)}
             actions={actions}
+            staples={staples}
           />
         ))}
       </PaperSheet>
@@ -110,6 +138,14 @@ export function ListScreen({
       )}
       <NewListSheet />
       <MenuSheet onSignOut={onSignOut} />
+      <StaplesSheet listId={activeList.id} addedBy={settings.me.id} onAdded={revealDepartments} />
+      <FinishSheet listId={activeList.id} finishedBy={settings.me.id} items={items ?? []} />
+      <ArchiveSheet
+        listId={activeList.id}
+        addedBy={settings.me.id}
+        members={members}
+        onAdded={revealDepartments}
+      />
       <PrintSheet
         lists={lists}
         activeListId={activeList.id}

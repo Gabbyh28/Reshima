@@ -7,11 +7,13 @@ import { addItem, findDuplicate, getProductMemory, increaseQuantity } from '../.
 import { formatQuantity } from '../../lib/list/format';
 import { parseItems, REVIEW_THRESHOLD, type ParsedItem } from '../../lib/parser';
 import { haptic } from '../../lib/platform/haptics';
-import type { Item, UnitId } from '../../lib/types';
+import { completions } from '../../lib/suggest/autocomplete';
+import type { Item, ProductMemory, UnitId } from '../../lib/types';
 import { useUi } from '../../store/ui';
 import { he } from '../../strings/he';
 import { ConfirmItemsSheet } from '../add/ConfirmItemsSheet';
 import { VoiceInput } from '../add/VoiceInput';
+import { useProductMemory, useWaitingKeys } from './useListData';
 import styles from './Composer.module.css';
 
 interface ComposerProps {
@@ -54,6 +56,15 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
   const single = parsed.items.length === 1 ? parsed.items[0] : undefined;
   const textHasAmount = single !== undefined && (single.explicitQuantity || single.explicitUnit);
   const showPreview = parsed.items.length > 1 || textHasAmount;
+
+  // Products written before that start with what is being typed ("2 חל" → חלב, חלה).
+  const memories = useProductMemory();
+  const waiting = useWaitingKeys(listId);
+  const [now] = useState(() => Date.now());
+  const suggestions = useMemo(
+    () => (single && memories ? completions(single.name, memories, waiting ?? new Set(), now) : []),
+    [single, memories, waiting, now],
+  );
 
   const reset = () => {
     setName('');
@@ -113,14 +124,32 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
         single.explicitUnit || unitTouched
           ? undefined
           : (await getProductMemory(single.name))?.unit;
-      const draft: Draft = {
+      await submitDraft({
         name: single.name,
         quantity: single.explicitQuantity ? single.quantity : (quantity ?? 1),
         unit: single.explicitUnit ? single.unit : (remembered ?? unit),
-      };
-      const existing = await findDuplicate(listId, draft.name);
-      if (existing) setDuplicate({ existing, draft });
-      else await write(draft);
+      });
+    } catch {
+      showSnackbar({ message: he.errorGeneric });
+    }
+  };
+
+  /** Writes the item, or asks first when it is already on the list. */
+  const submitDraft = async (draft: Draft) => {
+    const existing = await findDuplicate(listId, draft.name);
+    if (existing) setDuplicate({ existing, draft });
+    else await write(draft);
+  };
+
+  /** A tapped completion: its name, with the typed amount or the one it is usually bought in. */
+  const pickCompletion = async (memory: ProductMemory) => {
+    if (!single) return;
+    try {
+      await submitDraft({
+        name: memory.displayName ?? memory.key,
+        quantity: single.explicitQuantity ? single.quantity : (quantity ?? 1),
+        unit: single.explicitUnit ? single.unit : unitTouched ? unit : (memory.unit ?? unit),
+      });
     } catch {
       showSnackbar({ message: he.errorGeneric });
     }
@@ -150,6 +179,26 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
   return (
     <>
       <form className={styles.composer} onSubmit={(e) => void submit(e)} data-expanded={expanded}>
+        {expanded && suggestions.length > 0 && (
+          <ul className={styles.completions} aria-label={he.completionsLabel}>
+            {suggestions.map((memory) => {
+              const shown = memory.displayName ?? memory.key;
+              return (
+                <li key={memory.key}>
+                  <button
+                    type="button"
+                    className={styles.completion}
+                    aria-label={he.completionAdd(shown)}
+                    onClick={() => void pickCompletion(memory)}
+                  >
+                    {memory.isStaple && <span aria-hidden="true">{he.stapleMark} </span>}
+                    <bdi>{shown}</bdi>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <div className={styles.row}>
           <label htmlFor={inputId} className="visually-hidden">
             {he.composerLabel}

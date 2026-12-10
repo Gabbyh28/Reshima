@@ -1,6 +1,7 @@
 import { classifyProduct } from '../departments/classify';
 import type { DepartmentId } from '../departments/departments';
 import { isValidQuantity, roundQuantity, stepQuantity } from '../list/quantity';
+import { recordPurchase, undoPurchase } from '../suggest/purchases';
 import { cleanName, normalizeName } from '../text/normalize';
 import type { Item, ItemStatus, ProductMemory, UnitId } from '../types';
 import { db } from './db';
@@ -98,27 +99,47 @@ export async function increaseQuantity(id: string, amount: number): Promise<void
 }
 
 export async function setStatus(id: string, status: ItemStatus): Promise<void> {
-  await update(id, { status });
+  await db.transaction('rw', db.items, db.productMemory, db.outbox, async () => {
+    const item = await db.items.get(id);
+    if (!item) return;
+    await update(id, { status });
+    await notePurchase(item, status);
+  });
+}
+
+/**
+ * Crossing an item out is a purchase, remembered for smart suggestions. Un-crossing it soon
+ * after takes the purchase back (a slip of the finger).
+ */
+async function notePurchase(item: Item, next: ItemStatus): Promise<void> {
+  const now = Date.now();
+  if (next === 'bought' && item.status !== 'bought') {
+    await updateMemory(item.name, (m) => ({ purchases: recordPurchase(m?.purchases, now) }), now);
+  } else if (item.status === 'bought' && next !== 'bought') {
+    await updateMemory(item.name, (m) => ({ purchases: undoPurchase(m?.purchases, now) }), now);
+  }
 }
 
 /** Tap: to-buy ⇄ bought. A missing item that gets tapped counts as bought after all. */
 export async function toggleBought(id: string): Promise<ItemStatus | undefined> {
-  return db.transaction('rw', db.items, db.outbox, async () => {
+  return db.transaction('rw', db.items, db.productMemory, db.outbox, async () => {
     const item = await db.items.get(id);
     if (!item) return undefined;
     const status: ItemStatus = item.status === 'bought' ? 'toBuy' : 'bought';
     await update(id, { status });
+    await notePurchase(item, status);
     return status;
   });
 }
 
 /** Swipe or long press: to-buy ⇄ missing. */
 export async function toggleMissing(id: string): Promise<ItemStatus | undefined> {
-  return db.transaction('rw', db.items, db.outbox, async () => {
+  return db.transaction('rw', db.items, db.productMemory, db.outbox, async () => {
     const item = await db.items.get(id);
     if (!item) return undefined;
     const status: ItemStatus = item.status === 'missing' ? 'toBuy' : 'missing';
     await update(id, { status });
+    await notePurchase(item, status);
     return status;
   });
 }
@@ -159,23 +180,47 @@ export async function restoreItem(item: Item): Promise<void> {
   });
 }
 
+/**
+ * Writes the household's memory of a product and queues it for the server. Call inside a
+ * transaction that includes db.productMemory and db.outbox.
+ */
+export async function updateMemory(
+  name: string,
+  patch: (existing: ProductMemory | undefined) => Partial<Omit<ProductMemory, 'key'>>,
+  now = Date.now(),
+): Promise<ProductMemory | undefined> {
+  const key = normalizeName(name);
+  if (!key) return undefined;
+  const existing = await db.productMemory.get(key);
+  const memory: ProductMemory = {
+    timesAdded: 0,
+    lastAddedAt: now,
+    ...existing,
+    key,
+    displayName: existing?.displayName ?? cleanName(name),
+    ...patch(existing),
+  };
+  await db.productMemory.put(memory);
+  await enqueue({ kind: 'upsertMemory', memory });
+  return memory;
+}
+
 async function touchMemory(
   name: string,
   patch: Partial<Pick<ProductMemory, 'department' | 'unit'>>,
   now: number,
   countAsAdded = true,
 ): Promise<void> {
-  const key = normalizeName(name);
-  const existing = await db.productMemory.get(key);
-  const memory: ProductMemory = {
-    ...existing,
-    key,
-    ...patch,
-    timesAdded: (existing?.timesAdded ?? 0) + (countAsAdded ? 1 : 0),
-    lastAddedAt: countAsAdded ? now : (existing?.lastAddedAt ?? now),
-  };
-  await db.productMemory.put(memory);
-  await enqueue({ kind: 'upsertMemory', memory });
+  await updateMemory(
+    name,
+    (existing) => ({
+      ...patch,
+      ...(countAsAdded ? { displayName: cleanName(name) } : {}),
+      timesAdded: (existing?.timesAdded ?? 0) + (countAsAdded ? 1 : 0),
+      lastAddedAt: countAsAdded ? now : (existing?.lastAddedAt ?? now),
+    }),
+    now,
+  );
 }
 
 export interface ItemDetails {
@@ -196,6 +241,7 @@ export async function updateItemDetails(id: string, details: ItemDetails): Promi
     const item = await db.items.get(id);
     if (!item) return;
     await update(id, { ...details, name, quantity: roundQuantity(details.quantity) });
+    await notePurchase(item, details.status);
     if (details.department !== item.department) {
       await touchMemory(name, { department: details.department }, Date.now(), false);
     }

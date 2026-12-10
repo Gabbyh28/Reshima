@@ -1,0 +1,109 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.summary {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.trips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trips li + li {
+  border-block-start: 1px solid var(--rule);
+}
+
+.trip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: 0.5rem 0.25rem;
+  border: none;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tripTitle {
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+
+.tripMeta {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.back {
+  align-self: flex-start;
+  min-block-size: 3rem;
+  padding-inline: 0.25rem;
+  border: none;
+  background: none;
+  color: var(--ink-blue);
+  cursor: pointer;
+}
+
+.back::before {
+  content: '→ ';
+}
+
+.subtitle {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.tripSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.tripItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tripItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3rem;
+  border-block-end: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.tripItem input {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  accent-color: var(--ink-blue);
+}
+
+.tripName {
+  flex: 1;
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.tripAmount {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}

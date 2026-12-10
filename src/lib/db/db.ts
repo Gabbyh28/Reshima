@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Item, Member, ProductMemory, ShoppingList } from '../types';
+import type { Item, Member, ProductMemory, ShoppingList, ShoppingTrip } from '../types';
 import type { OutboxEntry } from './outbox';
 
 export interface SettingRow {
@@ -14,6 +14,7 @@ export class PetekDB extends Dexie {
   settings!: EntityTable<SettingRow, 'key'>;
   outbox!: EntityTable<OutboxEntry, 'seq'>;
   members!: EntityTable<Member, 'id'>;
+  trips!: EntityTable<ShoppingTrip, 'id'>;
 
   constructor(name = 'petek') {
     super(name);
@@ -27,6 +28,10 @@ export class PetekDB extends Dexie {
     this.version(2).stores({
       outbox: '++seq',
       members: 'id',
+    });
+    // Stage 6: the archive of finished shopping trips.
+    this.version(3).stores({
+      trips: 'id, finishedAt',
     });
   }
 }

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useId } from 'react';
 import type { DepartmentGroup } from '../../lib/list/grouping';
 import type { Member } from '../../lib/types';
+import { normalizeName } from '../../lib/text/normalize';
 import { he } from '../../strings/he';
 import { ItemRow, type ItemActions } from './ItemRow';
 import styles from './DepartmentSection.module.css';
@@ -12,6 +13,8 @@ interface DepartmentSectionProps {
   collapsed: boolean;
   onToggleCollapsed: () => void;
   actions: ItemActions;
+  /** Normalized names of the household's staples. */
+  staples?: ReadonlySet<string>;
 }
 
 export function DepartmentSection({
@@ -20,6 +23,7 @@ export function DepartmentSection({
   collapsed,
   onToggleCollapsed,
   actions,
+  staples,
 }: DepartmentSectionProps) {
   const headingId = useId();
   const listId = useId();
@@ -83,6 +87,7 @@ export function DepartmentSection({
                   item={item}
                   author={members.get(item.addedBy)}
                   actions={actions}
+                  isStaple={staples?.has(normalizeName(item.name)) ?? false}
                 />
               ))}
             </AnimatePresence>

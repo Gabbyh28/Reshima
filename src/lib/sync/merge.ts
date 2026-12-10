@@ -1,5 +1,5 @@
 import { db } from '../db/db';
-import { entityOf, type OutboxOp } from '../db/outbox';
+import { enqueue, entityOf, type OutboxOp } from '../db/outbox';
 import { completeDepartmentOrder } from '../db/settings';
 import { DEPARTMENT_IDS, type DepartmentId } from '../departments/departments';
 import { roundQuantity } from '../list/quantity';
@@ -14,7 +14,10 @@ import {
   MemoryRowSchema,
   parseRows,
   ProfileRowSchema,
+  tripFromRow,
+  TripRowSchema,
 } from './rows';
+import { mergePurchases, samePurchases } from '../suggest/purchases';
 import type { SyncTable } from './remote';
 
 export interface MergeOptions {
@@ -54,6 +57,8 @@ export async function mergeRows(
       return mergeMemory(rows);
     case 'profiles':
       return mergeProfiles(rows);
+    case 'shopping_trips':
+      return mergeTrips(rows);
   }
 }
 
@@ -112,15 +117,39 @@ async function mergeLists(raw: readonly unknown[]) {
   return newest(rows);
 }
 
+/**
+ * Product memory is last-writer-wins, except purchases: a phone that wrote a stale copy must not
+ * erase a purchase the other phone recorded, so both sides' purchases are kept. When the server
+ * is missing some, the merged memory is queued back up and the two converge.
+ */
 async function mergeMemory(raw: readonly unknown[]) {
   const rows = parseRows(MemoryRowSchema, raw);
   await db.transaction('rw', db.productMemory, db.outbox, async () => {
     const pending = await pendingOps('memory');
     for (const row of rows) {
-      if (pending.has(row.key)) continue;
-      await db.productMemory.put(memoryFromRow(row));
+      const local = await db.productMemory.get(row.key);
+      const incoming = memoryFromRow(row);
+      const purchases = mergePurchases(local?.purchases, incoming.purchases);
+      if (pending.has(row.key)) {
+        if (local) await db.productMemory.put({ ...local, purchases });
+        continue;
+      }
+      if (samePurchases(purchases, incoming.purchases ?? [])) {
+        await db.productMemory.put(incoming);
+      } else {
+        const healed = { ...incoming, purchases };
+        await db.productMemory.put(healed);
+        await enqueue({ kind: 'upsertMemory', memory: healed });
+      }
     }
   });
+  return newest(rows);
+}
+
+/** Archived trips never change: insert what is new. */
+async function mergeTrips(raw: readonly unknown[]) {
+  const rows = parseRows(TripRowSchema, raw);
+  await db.trips.bulkPut(rows.map(tripFromRow));
   return newest(rows);
 }
 

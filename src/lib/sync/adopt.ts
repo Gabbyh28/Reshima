@@ -24,7 +24,7 @@ export async function adoptLocalData(
   setOutboxRecording(true);
   await db.transaction(
     'rw',
-    [db.lists, db.items, db.productMemory, db.outbox, db.settings, db.members],
+    [db.lists, db.items, db.productMemory, db.outbox, db.settings, db.members, db.trips],
     async () => {
       // Anything queued for another household (or before signing in) is replaced by this upload.
       await db.outbox.clear();
@@ -57,6 +57,12 @@ export async function adoptLocalData(
       for (const memory of await db.productMemory.toArray()) {
         await enqueue({ kind: 'upsertMemory', memory });
       }
+      for (const trip of await db.trips.toArray()) {
+        await enqueue({
+          kind: 'insertTrip',
+          trip: { ...trip, listId: remap.get(trip.listId) ?? trip.listId },
+        });
+      }
 
       const active = await getSetting('activeListId');
       if (active && remap.has(active)) await setSetting('activeListId', remap.get(active) ?? null);
@@ -71,7 +77,7 @@ export async function resetLocalData(): Promise<void> {
   setOutboxRecording(false);
   await db.transaction(
     'rw',
-    [db.lists, db.items, db.productMemory, db.outbox, db.settings, db.members],
+    [db.lists, db.items, db.productMemory, db.outbox, db.settings, db.members, db.trips],
     async () => {
       await Promise.all([
         db.items.clear(),
@@ -79,6 +85,7 @@ export async function resetLocalData(): Promise<void> {
         db.productMemory.clear(),
         db.outbox.clear(),
         db.members.clear(),
+        db.trips.clear(),
       ]);
       await setSetting('householdId', null);
       await setSetting('syncCursors', {});

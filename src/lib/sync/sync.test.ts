@@ -17,6 +17,9 @@ import { SyncEngine, type SyncStatus } from './engine';
 import { mergeRows } from './merge';
 import { pullAll } from './pull';
 import { pushOutbox } from './push';
+import { finishShopping } from '../db/trips';
+import { setStaple } from '../db/memory';
+import { setStatus } from '../db/items';
 
 const HOME = '11111111-1111-4111-8111-111111111111';
 const ME = '22222222-2222-4222-8222-222222222222';
@@ -65,6 +68,8 @@ describe('the outbox', () => {
       'upsertMemory',
       'deltaItem',
       'patchItem',
+      // Crossing out is a purchase, remembered for suggestions.
+      'upsertMemory',
       'deleteItem',
       'setDepartmentOrder',
     ]);
@@ -232,6 +237,95 @@ describe('merging remote changes', () => {
     server.departmentOrder = ['frozen', 'dairy'];
     await pullAll(server, HOME, ME);
     expect((await getSetting('departmentOrder')).slice(0, 2)).toEqual(['frozen', 'dairy']);
+  });
+});
+
+describe('stage 6: staples, purchases and the archive', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it('a staple and its purchases reach the server and come back on another phone', async () => {
+    const list = await linkedDevice();
+    const milk = await add(list, 'חלב');
+    await setStaple('חלב', true, { quantity: 2, unit: 'liter' });
+    await toggleBought(milk.id);
+    await pushOutbox(server, HOME);
+    const row = server.tables.product_memory.get('חלב');
+    expect(row).toMatchObject({ is_staple: true, staple_quantity: 2, unit: 'liter' });
+    expect(row?.purchases).toHaveLength(1);
+
+    // Another phone: a fresh database that pulls everything.
+    await resetDb();
+    await pullAll(server, HOME, MOM);
+    expect(await db.productMemory.get('חלב')).toMatchObject({
+      displayName: 'חלב',
+      isStaple: true,
+      stapleQuantity: 2,
+      purchases: [expect.any(Number)],
+    });
+  });
+
+  it('a stale copy from another phone does not erase a purchase made here', async () => {
+    const list = await linkedDevice();
+    const bread = await add(list, 'לחם');
+    await toggleBought(bread.id);
+    await pushOutbox(server, HOME);
+    const mine = (await db.productMemory.get('לחם'))?.purchases ?? [];
+
+    // Mom's phone, which never saw that purchase, writes the memory with an older one only.
+    const older = new Date(Date.now() - 6 * DAY).toISOString();
+    server.write('product_memory', 'לחם', { purchases: [older], is_staple: true });
+    await pullAll(server, HOME, ME);
+
+    const merged = await db.productMemory.get('לחם');
+    expect(merged?.isStaple).toBe(true);
+    expect(merged?.purchases).toEqual([Date.parse(older), ...mine]);
+    // ...and the merged history goes back up.
+    await pushOutbox(server, HOME);
+    expect(server.tables.product_memory.get('לחם')?.purchases).toHaveLength(2);
+  });
+
+  it('crossing out by mistake and back takes the purchase back', async () => {
+    const list = await linkedDevice();
+    const eggs = await add(list, 'ביצים');
+    await toggleBought(eggs.id);
+    await toggleBought(eggs.id);
+    expect((await db.productMemory.get('ביצים'))?.purchases ?? []).toEqual([]);
+    await setStatus(eggs.id, 'bought');
+    expect((await db.productMemory.get('ביצים'))?.purchases).toHaveLength(1);
+  });
+
+  it('finishing a trip archives it, clears what was bought and keeps what was missing', async () => {
+    const list = await linkedDevice();
+    const milk = await add(list, 'חלב');
+    const rice = await add(list, 'אורז');
+    await add(list, 'לחם');
+    await toggleBought(milk.id);
+    await setStatus(rice.id, 'missing');
+
+    const trip = await finishShopping(list, ME);
+    expect(trip?.bought.map((i) => i.name)).toEqual(['חלב']);
+    expect(trip?.missing.map((i) => i.name)).toEqual(['אורז']);
+    const left = await db.items.where('listId').equals(list).toArray();
+    expect(left.map((i) => [i.name, i.status]).sort()).toEqual([
+      ['אורז', 'toBuy'],
+      ['לחם', 'toBuy'],
+    ]);
+
+    await pushOutbox(server, HOME);
+    expect(server.tables.shopping_trips.size).toBe(1);
+    expect(server.tables.items.get(milk.id)?.deleted_at).toBeTruthy();
+
+    // Another phone gets the old note.
+    await resetDb();
+    await pullAll(server, HOME, MOM);
+    expect(await db.trips.toArray()).toEqual([trip]);
+  });
+
+  it('finishing with nothing bought or missing archives nothing', async () => {
+    const list = await linkedDevice();
+    await add(list, 'לחם');
+    expect(await finishShopping(list, ME)).toBeUndefined();
+    expect(await db.trips.count()).toBe(0);
   });
 });
 

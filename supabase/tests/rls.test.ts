@@ -193,4 +193,70 @@ describe.skipIf(!up)('database rules (local Supabase)', () => {
     expect((await anon.from('items').select('id')).data ?? []).toEqual([]);
     expect((await anon.rpc('create_invite')).error).toBeTruthy();
   });
+
+  it('an archived trip is shared with the household only, written once, signed by the server', async () => {
+    const mom = await createUser('mom');
+    const dad = await createUser('dad');
+    const stranger = await createUser('stranger');
+    const home = await household(mom, dad);
+    await household(stranger);
+    const list = await addList(mom, home);
+    const id = crypto.randomUUID();
+    const trip = {
+      id,
+      household_id: home,
+      list_id: list,
+      list_name: 'רשימה ראשית',
+      finished_at: new Date().toISOString(),
+      // Pretending to be someone else is ignored.
+      finished_by: stranger.id,
+      items: { bought: [], missing: [] },
+    };
+    ok(
+      await dad.client
+        .from('shopping_trips')
+        .upsert(trip, { onConflict: 'id', ignoreDuplicates: true }),
+    );
+    // A retry is harmless.
+    ok(
+      await dad.client
+        .from('shopping_trips')
+        .upsert(trip, { onConflict: 'id', ignoreDuplicates: true }),
+    );
+
+    const [seen] = rows(await mom.client.from('shopping_trips').select('finished_by').eq('id', id));
+    expect(seen).toEqual({ finished_by: dad.id });
+    expect(rows(await stranger.client.from('shopping_trips').select('id'))).toEqual([]);
+
+    // Nobody rewrites or deletes history.
+    await mom.client.from('shopping_trips').update({ list_name: 'אחר' }).eq('id', id);
+    await mom.client.from('shopping_trips').delete().eq('id', id);
+    const [after] = rows(await dad.client.from('shopping_trips').select('list_name').eq('id', id));
+    expect(after).toEqual({ list_name: 'רשימה ראשית' });
+  });
+
+  it('product memory keeps staples and purchase history', async () => {
+    const mom = await createUser('mom');
+    const home = await household(mom);
+    const purchases = [new Date(Date.now() - 86_400_000).toISOString(), new Date().toISOString()];
+    ok(
+      await mom.client.from('product_memory').upsert(
+        {
+          household_id: home,
+          key: 'חלב',
+          display_name: 'חלב',
+          times_added: 2,
+          is_staple: true,
+          staple_quantity: 2,
+          purchases,
+        },
+        { onConflict: 'household_id,key' },
+      ),
+    );
+    const [row] = rows(
+      await mom.client.from('product_memory').select('is_staple, staple_quantity, purchases'),
+    );
+    expect(row?.is_staple).toBe(true);
+    expect(row?.purchases).toHaveLength(2);
+  });
 });

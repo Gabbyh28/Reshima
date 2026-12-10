@@ -19,13 +19,15 @@ interface ItemRowProps {
   item: Item;
   author: Member | undefined;
   actions: ItemActions;
+  /** A staple: marked with a handwritten star. */
+  isStaple?: boolean;
 }
 
 /** Items added this recently are "written in" letter by letter when they appear. */
 const FRESH_MS = 2500;
 const MS_PER_LETTER = 55;
 
-export function ItemRow({ item, author, actions }: ItemRowProps) {
+export function ItemRow({ item, author, actions, isStaple = false }: ItemRowProps) {
   const { offset, swiping, consumeClick, handlers } = useItemGestures({
     onLongPress: () => actions.toggleMissing(item),
     onSwipe: (direction) =>
@@ -106,6 +108,12 @@ export function ItemRow({ item, author, actions }: ItemRowProps) {
             </bdi>
             {bought && <PenStrike animate={animateStrike} />}
           </span>
+          {isStaple && (
+            <span className={styles.stapleMark} aria-hidden="true">
+              {he.stapleMark}
+            </span>
+          )}
+          {isStaple && <span className="visually-hidden">, {he.staple}</span>}
           {status === 'missing' && (
             <span className={styles.missingMark} aria-hidden="true">
               {he.missingMark}

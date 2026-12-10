@@ -1,9 +1,15 @@
 import type { OutboxEntry } from '../db/outbox';
 
-export type SyncTable = 'lists' | 'items' | 'product_memory' | 'profiles';
+export type SyncTable = 'lists' | 'items' | 'product_memory' | 'profiles' | 'shopping_trips';
 
 /** Pull order: lists before the items that point at them. */
-export const SYNC_TABLES: readonly SyncTable[] = ['profiles', 'lists', 'items', 'product_memory'];
+export const SYNC_TABLES: readonly SyncTable[] = [
+  'profiles',
+  'lists',
+  'items',
+  'product_memory',
+  'shopping_trips',
+];
 
 /** A failed server call. `permanent` errors (bad data, no permission) will never succeed. */
 export class RemoteError extends Error {

@@ -1,6 +1,6 @@
 import type { OutboxEntry } from '../lib/db/outbox';
 import { RemoteError, type Remote, type SyncTable } from '../lib/sync/remote';
-import { itemToRow, listToRow, memoryToRow } from '../lib/sync/rows';
+import { itemToRow, listToRow, memoryToRow, tripToRow } from '../lib/sync/rows';
 
 type Row = Record<string, unknown> & { updated_at: string };
 
@@ -14,6 +14,7 @@ export class FakeServer implements Remote {
     lists: new Map(),
     product_memory: new Map(),
     profiles: new Map(),
+    shopping_trips: new Map(),
   };
   departmentOrder: string[] = [];
   online = true;
@@ -94,6 +95,14 @@ export class FakeServer implements Remote {
         break;
       case 'setDepartmentOrder':
         this.departmentOrder = op.order;
+        break;
+      case 'insertTrip':
+        if (!this.tables.shopping_trips.has(op.trip.id)) {
+          this.write('shopping_trips', op.trip.id, {
+            ...tripToRow(op.trip, householdId),
+            finished_by: op.trip.finishedBy,
+          });
+        }
         break;
     }
     this.applied.push(entry);

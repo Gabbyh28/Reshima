@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Member, ShoppingList } from '../../lib/types';
 import { he } from '../../strings/he';
 import styles from './ListHeader.module.css';
+import { HandText } from '../../components/common/HandText';
 
 interface ListHeaderProps {
   lists: readonly ShoppingList[];
@@ -55,7 +56,7 @@ export function ListHeader({
         <h1 className={styles.title}>{he.appName}</h1>
         {totalItems > 0 && (
           <p className={styles.progress} aria-live="polite">
-            {he.leftToBuy(leftToBuy)}
+            <HandText text={he.leftToBuy(leftToBuy)} />
           </p>
         )}
       </div>
