@@ -23,7 +23,7 @@
 - **קול:** Web Speech API (`he-IL`) באתר, ופלאגין נייטיבי באנדרואיד.
 - **עוד:** מוצרים קבועים (כוכבית), ארכיון פתקים, השלמה אוטומטית, הצעות חכמות לפי תדירות קנייה, מצב קנייה (המסך דולק, מונה "נשארו 7", presence "אמא בסופר עכשיו 🛒"), מצב לילה (נייר קרפט כהה), רטט באנדרואיד. Push נדחה לשלב אחרון ואופציונלי.
 - **אופליין מלא:** כל שינוי נשמר מקומית ומסתנכרן בלי איבוד נתונים ובלי כפילויות.
-- **ערכות עיצוב:** ערכות נייר (קלאסי, מחברת משבצות, פתק צהוב, קרפט לילה, לוח גיר), ארבע ערכות "שטוחות" עם פריסה משלהן (מדף בסופר, קבלה, שקט ונוח, שוק בערב עם איור Higgsfield ב-`public/designs/`), ו"אוטומטי" (קלאסי ביום, קרפט במצב כהה). הגדרות: ערכה, גודל טקסט, כתב קריא, שם ודיו.
+- **ערכות עיצוב:** ערכות נייר (קלאסי, מחברת משבצות, פתק צהוב, קרפט לילה, לוח גיר), חמש ערכות "שטוחות" עם פריסה משלהן (מדף בסופר, קבלה, שקט ונוח, ושתיים עם איורי Higgsfield ב-`public/designs/`: שוק בערב, וחלון לים, שבה האיור ממלא את המסך מאחורי רשימה על זכוכית חלבית), ו"אוטומטי" (קלאסי ביום, קרפט במצב כהה). הגדרות: ערכה, גודל טקסט, כתב קריא, שם ודיו.
 - **מצב קנייה:** "אני בסופר 🛒": המסך דולק, מה שנקנה מתקפל, מונה גדול, presence. "סיימתי" ← סיכום ← תלישת דף ← ארכיון.
 - **עיצוב:** נייר פתקים עם טקסטורה, שורות כחולות דהויות, קו שוליים אדום **מימין**, סלוטייפ חצי שקוף, הטיה קלה וצל. פונט כתב יד עברי, ופונט קריא למספרים. אנימציות: משיכת עט, כתיבה אות-אחר-אות, קריעת דף.
 
@@ -42,6 +42,7 @@ src/
   features/         screens + their hooks
     list/           ListScreen, ListHeader (tabs), Composer (live parse preview), ItemEditor,
                     DepartmentOrderSheet (lazy), NewListSheet, MenuSheet, EmptyNote, useListData, useItemActions
+    share/          ShareListSheet (the list as a WhatsApp message: wa.me, system share, copy)
     print/          PrintSheet (choose lists), PrintView (portal outside #root, shown only in @media print)
     staples/        StaplesSheet (add every starred product missing from the list)
     suggest/        SuggestionNote (the yellow slip: yes / not now / don't suggest)
@@ -55,7 +56,7 @@ src/
   lib/              pure TypeScript, no React
     text/           normalizeName / cleanName
     departments/    ids and default order, dictionary, classifyProduct
-    list/           grouping, quantity steps and parsing, formatting, print pages
+    list/           grouping, quantity steps and parsing, formatting, print pages, shareText (chat message)
     db/             Dexie schema + repositories (items, lists, settings, memory, trips) + outbox: the ONLY code
                     that touches IndexedDB
     platform/       web/native adapters: native (isNative), haptics, speech/ (web + native), invite (/join/CODE),
@@ -89,6 +90,7 @@ scripts/            generate-icons.mjs (PWA), generate-android-assets.mjs (launc
 - `tokenize.ts`: פיצול לקטעים במפרידים קשים (פסיק, נקודה שאינה עשרונית, שורה חדשה, +), ואחר כך טוקנים: number / unit / fraction / separator / word. כאן מוחלט אם "ו" בתחילת מילה היא "וגם" או חלק מהמילה.
 - `numbers.ts`: מספרים במילים ובספרות (1–999, זכר/נקבה/סמיכות, "וחצי").
 - `assemble.ts`: מכונת מצבים שבונה פריטים. כאן ממוקמים סגנון prefix/postfix, פיצול לפי מילון, וחישוב ה-confidence.
+- `pasted.ts`: `cleanPastedText` מנקה רשימה שהועתקה מצ'אט (שעה ושם שולח של וואטסאפ, תבליטים, מספור עוקב, שורות כותרת שמסתיימות בנקודתיים). ה-Composer תופס הדבקה של כמה שורות ושולח אותה ישר למסך האישור, כי שדה של שורה אחת מדביק את השורות זו לזו. הודעת השיתוף (`shareText`) בנויה כך שהדבקה שלה בחזרה מחזירה את אותם פריטים, ויש בדיקה לזה.
 - `lexicon.ts`: כל רשימות המילים. מקרה חדש מתחילים בהוספת משפט לטבלה ב-`parser.test.ts`, ורק אחר כך מתקנים.
 - `REVIEW_THRESHOLD` (0.6): מתחת לסף, הפריט נשלח למסך האישור, וגם לשכבת ה-AI (`lib/ai/refine.ts`) כשיש רשת ו-Supabase מוגדר.
 

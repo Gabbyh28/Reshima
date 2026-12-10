@@ -188,6 +188,15 @@ export const FILLER_WORDS = new Set([
   'תרשמי',
   'לרשום',
   'בערך',
+  // Words that open a chat message: "חסר חלב", "נגמרו ביצים", "תודה".
+  'חסר',
+  'חסרה',
+  'חסרים',
+  'נגמר',
+  'נגמרה',
+  'נגמרו',
+  'תודה',
+  'היי',
 ]);
 
 /** Dropped only right after a number or unit ("שני קילו של עגבניות"). */

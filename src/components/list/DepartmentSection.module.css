@@ -185,3 +185,20 @@
   color: var(--band-ink);
   opacity: 0.8;
 }
+
+/* Window to the sea: each department on an Aegean-blue pill. */
+:global(:root[data-theme='window']) .headingButton {
+  align-items: center;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--band), color-mix(in srgb, var(--band) 70%, #2a9bc4));
+  color: var(--band-ink);
+  box-shadow: 0 4px 12px rgb(23 96 140 / 0.28);
+}
+
+:global(:root[data-theme='window']) .chevron {
+  color: var(--band-ink);
+  opacity: 0.85;
+}

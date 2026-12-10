@@ -256,3 +256,17 @@
   font-family: var(--font-heading);
   rotate: -2deg;
 }
+
+/* Window to the sea: a serif title, the count in bougainvillea. */
+:global(:root[data-theme='window']) .title {
+  letter-spacing: 0.01em;
+}
+
+:global(:root[data-theme='window']) .progress {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: var(--check);
+  color: #fff;
+  font-weight: 700;
+  rotate: 0deg;
+}

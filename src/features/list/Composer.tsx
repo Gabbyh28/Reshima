@@ -1,11 +1,11 @@
-import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
 import { Sheet } from '../../components/common/Sheet';
 import { QuantityInput } from '../../components/list/QuantityInput';
 import { UnitPicker } from '../../components/list/UnitPicker';
 import type { DepartmentId } from '../../lib/departments/departments';
 import { addItem, findDuplicate, getProductMemory, increaseQuantity } from '../../lib/db/items';
 import { formatQuantity } from '../../lib/list/format';
-import { parseItems, REVIEW_THRESHOLD, type ParsedItem } from '../../lib/parser';
+import { cleanPastedText, parseItems, REVIEW_THRESHOLD, type ParsedItem } from '../../lib/parser';
 import { haptic } from '../../lib/platform/haptics';
 import { completions } from '../../lib/suggest/autocomplete';
 import type { Item, ProductMemory, UnitId } from '../../lib/types';
@@ -91,7 +91,7 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
     if (local.needsReview) {
       // Loaded on demand: zod and the AI client stay out of the main bundle.
       const ai = await import('../../lib/ai/refine');
-      if (ai.shouldAskAi(local)) refined = await ai.refineItems(text, local);
+      if (ai.shouldAskAi(local)) refined = await ai.refineItems(cleanPastedText(text), local);
     }
     if (refined.items.length === 0) {
       showSnackbar({
@@ -100,6 +100,22 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
       return;
     }
     setConfirming({ items: refined.items, heard });
+  };
+
+  /**
+   * A list pasted from a chat: one line per item. A one-line field would glue the lines
+   * together, so the paste goes straight to the "what I understood" screen instead.
+   */
+  const paste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData('text/plain');
+    if (!/\n/.test(pasted.trim()) || thinking) return;
+    event.preventDefault();
+    const text = name.trim() ? `${name}\n${pasted}` : pasted;
+    setName('');
+    setThinking(true);
+    openConfirm(text)
+      .catch(() => showSnackbar({ message: he.errorGeneric }))
+      .finally(() => setThinking(false));
   };
 
   const submit = async (event: FormEvent) => {
@@ -219,6 +235,7 @@ export function Composer({ listId, addedBy, onAdded }: ComposerProps) {
             enterKeyHint="done"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            onPaste={paste}
           />
           {expanded ? (
             <button

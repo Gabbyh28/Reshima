@@ -62,6 +62,15 @@ export function MenuSheet({ onSignOut }: MenuSheetProps) {
           <button
             type="button"
             className={styles.entry}
+            onClick={() => openSheet({ kind: 'share' })}
+          >
+            {he.shareMenu}
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className={styles.entry}
             onClick={() => openSheet({ kind: 'staples' })}
           >
             {he.staplesMenu}

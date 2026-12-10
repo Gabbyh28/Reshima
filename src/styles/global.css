@@ -110,3 +110,23 @@ button {
     display: none;
   }
 }
+
+/*
+ * Window to the sea (lib/theme/themes.ts): the painting fills the screen and stays still while the
+ * list scrolls over it. A fixed layer, because background-attachment: fixed is ignored on phones.
+ */
+:root[data-theme='window'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('/designs/window-bg.webp') center top / cover no-repeat;
+}
+
+/* On a phone, lift the painting so the sea shows above the list, not just the flowers. */
+@media (orientation: portrait) {
+  :root[data-theme='window'] body::before {
+    background-size: auto 106%;
+    background-position: center 100%;
+  }
+}

@@ -13,6 +13,7 @@ export const THEME_IDS = [
   'receipt',
   'calm',
   'shuk',
+  'window',
 ] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
@@ -417,6 +418,47 @@ export const THEMES: Record<ThemeId, Theme> = {
       band: '#f2b544',
       bandInk: '#142841',
       check: '#f2b544',
+    },
+  },
+  // A window open onto the sea: the painting (public/designs/window-bg.webp, made with Higgsfield)
+  // fills the screen and stays put, while the list slides over it on frosted glass.
+  window: {
+    id: 'window',
+    dark: false,
+    flat: true,
+    pattern: 'plain',
+    margin: false,
+    tape: false,
+    type: {
+      hand: "'Assistant', 'Rubik', sans-serif",
+      heading: "'Frank Ruhl Libre', 'Assistant', serif",
+      num: "'Assistant', 'Rubik', sans-serif",
+      handScale: 0.66,
+      line: 3.5,
+    },
+    colors: {
+      ...lightCommon,
+      // The sunlit wall around the window: the status bar and the edges on a wide screen.
+      desk: '#e8c9a0',
+      deskShade: '#d9b385',
+      deskGlow: 'transparent',
+      // The glass: a warm white, mostly opaque (see PaperSheet.module.css), so text keeps its contrast.
+      paper: '#fdf8f1',
+      paperShade: '#f6eee2',
+      rule: 'rgb(23 64 92 / 0.12)',
+      marginRule: 'transparent',
+      tape: 'transparent',
+      tapeEdge: 'transparent',
+      inkHeading: '#16324a',
+      inkMuted: '#4d5f6e',
+      slip: '#fde3ec',
+      slipInk: '#16324a',
+      tintAccent: 'rgb(23 96 140 / 0.1)',
+      // Aegean blue for buttons and the department pills, bougainvillea for ticks.
+      accent: '#17608c',
+      band: '#17608c',
+      bandInk: '#ffffff',
+      check: '#b02a63',
     },
   },
 };

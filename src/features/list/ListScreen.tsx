@@ -16,6 +16,7 @@ import { ItemEditor } from './ItemEditor';
 import { ListHeader } from './ListHeader';
 import { MenuSheet } from './MenuSheet';
 import { PrintSheet } from '../print/PrintSheet';
+import { ShareListSheet } from '../share/ShareListSheet';
 import { NewListSheet } from './NewListSheet';
 import { useItemActions } from './useItemActions';
 import { useListItems, useMembers, useProductMemory } from './useListData';
@@ -167,6 +168,11 @@ export function ListScreen({
         addedBy={settings.me.id}
         members={members}
         onAdded={revealDepartments}
+      />
+      <ShareListSheet
+        listName={activeList.name}
+        items={items ?? []}
+        departmentOrder={settings.departmentOrder}
       />
       <PrintSheet
         lists={lists}

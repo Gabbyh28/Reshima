@@ -23,6 +23,7 @@ export type Token =
 const NIQQUD = /[֑-ׇ]/g;
 /** Commas, semicolons, new lines, "+", "&", and periods that are not decimal points. */
 const HARD_SEPARATORS = /[,;\n\r،+&]+|(?<!\d)\.|\.(?!\d)/;
+const VULGAR: Record<string, string> = { '¼': '25', '½': '5', '¾': '75' };
 const DIGIT_GLUE = /^(\d+(?:\.\d+)?)([^\d.%].*)$/;
 const TIMES = /^(?:[x×*](\d+)|(\d+)[x×*])$/i;
 const EDGE_PUNCTUATION = /^[^\p{L}\p{N}%]+|[^\p{L}\p{N}%'"׳״]+$/gu;
@@ -33,6 +34,10 @@ export function splitChunks(text: string): string[][] {
     .normalize('NFC')
     .replace(NIQQUD, '')
     .replace(/(\d),(\d)/g, '$1.$2') // "1,5" is a decimal, not a list
+    .replace(/(\d*)\s?([¼½¾])/g, (_m, whole: string, symbol: string) => {
+      // "1½" (how the app writes quantities, e.g. in a shared list) → "1.5"
+      return `${whole || '0'}.${VULGAR[symbol] ?? '5'}`;
+    })
     .replace(/[-–—/\\]/g, ' '); // "קוקה-קולה" → "קוקה קולה"
   return prepared
     .split(HARD_SEPARATORS)

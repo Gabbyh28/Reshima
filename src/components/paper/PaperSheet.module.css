@@ -238,3 +238,22 @@
     linear-gradient(to bottom, transparent 45%, var(--paper) 100%),
     url('/designs/shuk-hero.webp') top center / 100% auto no-repeat;
 }
+
+/* Window to the sea: frosted glass over the painting, the window and sea left open above it. */
+:global(:root[data-theme='window']) .sheet {
+  inline-size: min(100% - 1rem, var(--sheet-max));
+  margin-block: min(40dvh, 24rem) 7rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 28px;
+  background-color: color-mix(in srgb, var(--paper) 84%, transparent);
+  background-image: none;
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow:
+    0 24px 60px rgb(var(--shadow-rgb) / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
+  rotate: 0deg;
+}
+
+:global(:root[data-theme='window']) .header {
+  border-block-end: 1px solid var(--rule);
+}
