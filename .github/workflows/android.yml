@@ -53,21 +53,26 @@ jobs:
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+          # A pasted secret may carry a trailing newline or spaces: the password has neither.
+          PETEK_PASS=$(printf '%s' "$ANDROID_KEYSTORE_PASSWORD" | tr -d '\r\n ')
+          if [ -z "$PETEK_PASS" ]; then
             echo "::error::Add the ANDROID_KEYSTORE_PASSWORD secret (see android/keystore/README.md)."
             exit 1
           fi
+          echo "::add-mask::$PETEK_PASS"
+          export PETEK_PASS
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
-            -in android/keystore/petek.jks.enc -out "$RUNNER_TEMP/petek.jks" \
-            -pass env:ANDROID_KEYSTORE_PASSWORD
+            -in android/keystore/petek.jks.enc -out "$RUNNER_TEMP/petek.jks" -pass env:PETEK_PASS
+          {
+            echo "PETEK_KEYSTORE_PASSWORD=$PETEK_PASS"
+            echo "PETEK_KEY_PASSWORD=$PETEK_PASS"
+          } >> "$GITHUB_ENV"
 
       - name: Build and sign the APK
         working-directory: android
         env:
           PETEK_KEYSTORE: ${{ runner.temp }}/petek.jks
-          PETEK_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           PETEK_KEY_ALIAS: petek
-          PETEK_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           PETEK_VERSION_CODE: ${{ github.run_number }}
           PETEK_VERSION_NAME: 1.0.${{ github.run_number }}
         run: ./gradlew assembleRelease --no-daemon --stacktrace
