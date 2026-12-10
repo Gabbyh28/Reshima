@@ -1,3 +1,5 @@
+import { isNative } from '../native';
+import { createNativeSpeechRecognizer } from './native';
 import { createWebSpeechRecognizer } from './web';
 
 export type {
@@ -8,5 +10,5 @@ export type {
   Transcript,
 } from './types';
 
-/** The app's recognizer. Stage 8 picks the native plugin here when running inside Capacitor. */
-export const speech = createWebSpeechRecognizer();
+/** The app's recognizer: Android's own inside the app, the Web Speech API in a browser. */
+export const speech = isNative() ? createNativeSpeechRecognizer() : createWebSpeechRecognizer();

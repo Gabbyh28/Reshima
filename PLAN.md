@@ -1,6 +1,6 @@
 # פתק — תוכנית עבודה
 
-> סטטוס: התוכנית אושרה. **שלבים 1–7 הושלמו** (שלב 5 נבדק מול Supabase מקומי; חיבור לפרויקט אמיתי ממתין לחשבון). ממתין לאישור לפני שלב 8.
+> סטטוס: התוכנית אושרה. **שלבים 1–8 הושלמו** (שלב 5 נבדק מול Supabase מקומי; חיבור לפרויקט אמיתי ממתין לחשבון). ממתין לאישור לפני שלב 9.
 > בסוף כל שלב: `npm run lint && npm run typecheck && npm test && npm run build`, הרצת האפליקציה ובדיקה ידנית/צילום מסך, תיקון, commit, ועצירה לאישור.
 
 ## החלטות שהתקבלו (תשובות לשאלות ההבהרה)
@@ -158,7 +158,15 @@
 - מצב לילה: נייר קרפט כהה ודיו בהיר, שנבחר לפי מערכת ההפעלה או ידנית. בדיקת ניגודיות AA בשני המצבים.
 - הגדרות: גודל טקסט (3 רמות), כתב קריא, מצב לילה, צבע דיו.
 
-## שלב 8: Capacitor לאנדרואיד
+## שלב 8: Capacitor לאנדרואיד ✅
+> **הערות ביצוע (בלי Android Studio, לבקשת המשתמש):**
+> - ה-APK נבנה ב-GitHub Actions (`.github/workflows/android.yml`) בכל push, ומתפרסם כ-release בשם `android-latest` עם `petek.apk`. מספר הגרסה נלקח ממספר הריצה, ולכן כל גרסה מותקנת מעל הקודמת.
+> - חתימה: ה-keystore נמצא בריפו רק מוצפן (`android/keystore/petek.jks.enc`, AES-256). הסיסמה שמורה רק בסוד `ANDROID_KEYSTORE_PASSWORD` של GitHub. ה-SHA-256 של התעודה נמצא ב-`public/.well-known/assetlinks.json`.
+> - `appId: app.petek.family`. מימושים נייטיביים מאחורי הממשקים הקיימים ב-`lib/platform`: זיהוי דיבור (`@capacitor-community/speech-recognition`, עם תוצאות חלקיות), רטט (`@capacitor/haptics`), מסך דולק (`@capacitor-community/keep-awake`), שורת סטטוס בצבע הערכה, וכפתור Back שסוגר את ה-sheet העליון ואחרת ממזער את האפליקציה.
+> - התחברות באפליקציה: קישור המייל ו-Google חוזרים ל-`app.petek.family://auth?code=…`, ושם האפליקציה מחליפה את הקוד ב-session (PKCE). Google נפתח בדפדפן המערכת. קישורי הזמנה הם עכשיו `…/join/CODE` (`vercel.json`), ו-App Links פותחים אותם ישר באפליקציה. `?join=` עדיין עובד.
+> - אייקון ומסך פתיחה: `npm run android:assets` מרנדר אותם מ-`public/icon.svg`.
+> - ה-CLI של Capacitor דורש Node 24 (ה-CI משתמש בו). ה-Android SDK לא נגיש מסביבת הפיתוח, ולכן הבנייה עצמה נבדקת ב-CI.
+> - AAB לחנות Play: נדחה לשלב 9, אם יוחלט לפרסם.
 > **כאן אצטרך ממך:** Android Studio מותקן (לבדיקה על מכשיר/אמולטור ולחתימה), ואולי בדיקה על הטלפון שלך. ייתכן שאוכל לבנות APK debug גם בסביבת הענן, אם ה-Android SDK ניתן להתקנה כאן.
 - `@capacitor/core`, `@capacitor/android`, `appId: app.petek` (אפשר לשנות).
 - מימושים נייטיביים לממשקי `platform`: זיהוי דיבור (`@capacitor-community/speech-recognition`), רטט (`@capacitor/haptics`) בכל סימון, keep-awake, status bar, כפתור Back.

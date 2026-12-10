@@ -49,6 +49,7 @@ function fakeServices(options: { signedIn?: boolean; profile?: Profile | null } 
       return HOME;
     }),
     createInvite: vi.fn(async () => 'K7PQ2M'),
+    completeRedirect: vi.fn(async () => undefined),
     leaveHousehold: vi.fn(async () => {
       if (profile) profile = { ...profile, household_id: null };
     }),

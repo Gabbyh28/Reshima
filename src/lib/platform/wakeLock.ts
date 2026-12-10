@@ -1,9 +1,17 @@
+import { KeepAwake } from '@capacitor-community/keep-awake';
+import { isNative } from './native';
+
 /**
- * Keeps the screen on while shopping. The browser releases the lock whenever the page is hidden,
+ * Keeps the screen on while shopping. Inside the app the native plugin holds it for as long as
+ * needed. In a browser the Wake Lock API is used. The browser releases the lock whenever the page is hidden,
  * so it is taken again when the page comes back. Returns a function that lets the screen sleep.
- * Where the API is missing (older browsers; the native plugin comes in stage 8) it does nothing.
+ * Where the API is missing (older browsers) it does nothing.
  */
 export function keepScreenOn(): () => void {
+  if (isNative()) {
+    void KeepAwake.keepAwake().catch(() => undefined);
+    return () => void KeepAwake.allowSleep().catch(() => undefined);
+  }
   const wakeLock = (navigator as Navigator & { wakeLock?: WakeLock }).wakeLock;
   if (!wakeLock) return () => undefined;
 

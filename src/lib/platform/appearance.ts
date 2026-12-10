@@ -1,4 +1,6 @@
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { TEXT_SCALES, themeVars, type TextSize, type Theme } from '../theme/themes';
+import { isNative } from './native';
 
 /** Puts a theme on the page: its colors as custom properties, its paper as data attributes. */
 export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement): void {
@@ -9,6 +11,13 @@ export function applyTheme(theme: Theme, root: HTMLElement = document.documentEl
   root.dataset.tape = String(theme.tape);
   root.style.colorScheme = theme.dark ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.colors.desk);
+  if (isNative()) {
+    // Style.Dark means light icons, for a dark desk.
+    void StatusBar.setStyle({ style: theme.dark ? Style.Dark : Style.Light }).catch(
+      () => undefined,
+    );
+    void StatusBar.setBackgroundColor({ color: theme.colors.desk }).catch(() => undefined);
+  }
 }
 
 /** Reading comfort: a larger text size, and "readable handwriting" (plain letters). */

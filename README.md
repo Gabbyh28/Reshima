@@ -45,6 +45,12 @@ npm run dev        # http://localhost:5173
 - הקול משתמש ב-Web Speech API (עברית). הוא עובד ב-Chrome, ב-Edge וב-Safari, ודורש רשת והרשאת מיקרופון. בדפדפן שלא תומך מוצגת הודעה, ואפשר להקליד.
 - משפטים שהמנתח המקומי לא בטוח בהם נשלחים ל-Claude דרך ה-Edge Function `parse-items`, ורק כשיש רשת. מפתח Anthropic נשמר רק ב-Supabase secrets (`supabase/functions/.env.example`), ולעולם לא בקוד או בלקוח. בלי Supabase מוגדר, האפליקציה עובדת עם המנתח המקומי בלבד.
 
+## אפליקציית אנדרואיד
+
+בכל push, GitHub Actions בונה APK חתום ומפרסם אותו ב-[release `android-latest`](../../releases/tag/android-latest). להתקנה: פותחים את הקישור בטלפון, מורידים את `petek.apk`, ומאשרים "התקנה ממקורות לא ידועים". גרסה חדשה מותקנת מעל הקודמת.
+
+דרישה חד-פעמית: הסוד `ANDROID_KEYSTORE_PASSWORD` ב-Settings → Secrets and variables → Actions (ראו `android/keystore/README.md`). ב-Supabase צריך להוסיף את `app.petek.family://auth` לכתובות ההפניה.
+
 ## סנכרון משפחתי (Supabase)
 
 בלי קובץ `.env` האפליקציה עובדת על המכשיר בלבד. כדי לשתף את הפתק:

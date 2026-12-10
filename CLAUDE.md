@@ -58,8 +58,9 @@ src/
     list/           grouping, quantity steps and parsing, formatting, print pages
     db/             Dexie schema + repositories (items, lists, settings, memory, trips) + outbox: the ONLY code
                     that touches IndexedDB
-    platform/       web/native adapters: haptics, speech/, invite (?join= link), share, print, wakeLock,
-                    appearance (theme vars on <html>), motion (reduced motion)
+    platform/       web/native adapters: native (isNative), haptics, speech/ (web + native), invite (/join/CODE),
+                    deepLinks (app.petek.family://, App Links, system browser), backButton, share, print,
+                    wakeLock, appearance (theme vars + status bar), motion (reduced motion)
     theme/          themes (all colors, per theme), contrast (WCAG), text sizes
     suggest/        pure: purchases (record/undo/merge), autocomplete (frecency), due (median interval ×1.3),
                     staples
@@ -78,7 +79,9 @@ supabase/functions/ parse-items/ (Deno entry, deno.json import map), _shared/ (p
                     type-checked by tsconfig.edge.json)
 supabase/migrations/ schema, RLS, RPCs, triggers, realtime publication
 supabase/tests/     RLS/RPC tests against the local stack (npm run test:db; skipped when it is down)
-android/            (stage 8) created by Capacitor
+android/            Capacitor project (committed). keystore/petek.jks.enc = encrypted release key
+.github/workflows/  android.yml: builds + signs the APK in CI, publishes the "android-latest" release
+scripts/            generate-icons.mjs (PWA), generate-android-assets.mjs (launcher icons, splash)
 ```
 
 ## המנתח (`src/lib/parser`)
@@ -124,8 +127,10 @@ npx supabase db reset   # re-apply migrations
 npm run test:db         # RLS/RPC tests against the local stack
 npm run e2e:sync        # two-phone sync e2e against the local stack
 npm run db:types        # regenerate src/lib/supabase/database.types.ts after a migration
-# Stage 8 onwards:
-npm run build && npx cap sync android && npx cap open android
+# Android (no Android Studio needed: CI builds the APK on every push → release "android-latest"):
+npm run android:sync     # build + copy into android/ (Capacitor CLI needs Node 24:
+                         #   npx -y -p node@24 -- node node_modules/@capacitor/cli/bin/capacitor sync android)
+npm run android:assets   # re-render launcher icons + splash from public/icon.svg
 ```
 > לעדכן את הקובץ הזה כשנוספות פקודות או שהמבנה משתנה.
 
@@ -142,7 +147,8 @@ npm run build && npx cap sync android && npx cap open android
 - **המנתח (`lib/parser`) הוא TypeScript טהור:** בלי React, בלי DOM ובלי רשת. כל שינוי בו מלווה בבדיקה. אסור להוריד את מספר הבדיקות מתחת ל-30 משפטים.
 - **גישה לנתונים** רק דרך `lib/db` (repositories). רכיבים לא ניגשים ישירות ל-Dexie או ל-Supabase. כל כתיבה עוברת דרך שכבה שמעדכנת גם את ה-outbox.
 - **מזהים:** `crypto.randomUUID()` בצד הלקוח, וכל פעולה מול השרת אידמפוטנטית.
-- **פלטפורמה:** אין קריאה ישירה ל-API של Capacitor או של הדפדפן מתוך רכיבים, רק דרך `lib/platform`.
+- **פלטפורמה:** אין קריאה ישירה ל-API של Capacitor או של הדפדפן מתוך רכיבים, רק דרך `lib/platform`. כל adapter בודק `isNative()` ובוחר מימוש. קישורים שמשתפים עם אחרים נבנים מ-`publicOrigin()` (`VITE_PUBLIC_URL`), כי בתוך האפליקציה הכתובת היא localhost.
+- **Android:** אחרי שינוי ב-`AndroidManifest.xml` או ב-`build.gradle` אין דרך לבנות כאן (ה-SDK חסום). בודקים את ריצת ה-CI. הסוד היחיד הוא `ANDROID_KEYSTORE_PASSWORD` ב-GitHub. ה-keystore המפוענח לעולם לא נכנס ל-git.
 - **RTL:** רק תכונות CSS לוגיות (`margin-inline-start`, `inset-inline-end`, `text-align: start`). אסור `left`/`right` מלבד מקרים מוצדקים עם הערה. מחוות ואנימציות מתחשבות בכיוון. מספרים, יחידות ומותגים באנגלית עטופים ב-`<bdi>` או ב-`unicode-bidi: isolate`.
 - **טקסטים:** כל מחרוזת למשתמש נמצאת ב-`src/strings/he.ts`, בלי מחרוזות קשיחות בתוך JSX.
 - **נגישות:** מטרות לחיצה של 48px לפחות, תוויות ARIA בעברית, ניגודיות AA בשני המצבים, תמיכה ב-`prefers-reduced-motion` ובהגדלת טקסט.

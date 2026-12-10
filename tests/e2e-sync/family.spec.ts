@@ -70,7 +70,7 @@ test('a family shares one note: invite, live updates, offline changes and concur
   await momFamily.press('Escape');
 
   // Dad opens the invite link, signs in, and the code is already filled in.
-  const dad = await phone(browser, `/?join=${code}`);
+  const dad = await phone(browser, `/join/${code}`);
   await signIn(dad, 'אבא', 'ירוק');
   await expect(dad.getByLabel('קוד הצטרפות')).toHaveValue(code);
   await dad.getByRole('button', { name: 'להצטרף' }).click();

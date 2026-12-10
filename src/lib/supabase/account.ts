@@ -1,5 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { AUTH_CALLBACK, closeExternal, openExternal } from '../platform/deepLinks';
+import { isNative } from '../platform/native';
 import { INK_IDS, type InkId } from '../types';
 import type { Supabase } from './client';
 
@@ -27,8 +29,12 @@ function fail(error: { message?: string | undefined } | null): never {
   throw new AccountError('unknown');
 }
 
-/** Where auth redirects come back to: this page, without the query (and its invite code). */
-const returnUrl = () => `${window.location.origin}${window.location.pathname}`;
+/**
+ * Where auth redirects come back to: this page, without the query (and its invite code); inside
+ * the app, the app's own link, which Android hands back to the app.
+ */
+const returnUrl = () =>
+  isNative() ? AUTH_CALLBACK : `${window.location.origin}${window.location.pathname}`;
 
 export function createAccountApi(supabase: Supabase) {
   return {
@@ -43,10 +49,24 @@ export function createAccountApi(supabase: Supabase) {
     },
 
     async signInWithGoogle(): Promise<void> {
-      const { error } = await supabase.auth.signInWithOAuth({
+      // In the app, Google's page opens in the system browser and comes back by deep link.
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: returnUrl() },
+        options: { redirectTo: returnUrl(), skipBrowserRedirect: isNative() },
       });
+      if (error) fail(error);
+      if (isNative() && data.url) await openExternal(data.url);
+    },
+
+    /** The app was opened by the sign-in link: trade its code for a session. */
+    async completeRedirect(url: URL): Promise<void> {
+      await closeExternal();
+      const code = url.searchParams.get('code');
+      if (!code) {
+        if (url.searchParams.has('error')) throw new AccountError('unknown');
+        return;
+      }
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) fail(error);
     },
 

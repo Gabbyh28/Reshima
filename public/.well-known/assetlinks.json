@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.petek.family",
+      "sha256_cert_fingerprints": [
+        "A2:08:C0:84:BE:7A:BF:EF:DB:51:AA:67:BC:2C:DF:E8:E4:AC:76:C7:B6:92:4E:AB:C1:16:A7:CE:0A:5D:94:A9"
+      ]
+    }
+  }
+]
