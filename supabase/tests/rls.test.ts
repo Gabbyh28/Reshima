@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createUser, isLocalStackUp, type TestUser } from './helpers';
+import { createClient } from '@supabase/supabase-js';
+import { createUser, isLocalStackUp, LOCAL_ANON_KEY, LOCAL_URL, type TestUser } from './helpers';
 
 const up = await isLocalStackUp();
 
@@ -114,8 +115,89 @@ describe.skipIf(!up)('database rules (local Supabase)', () => {
     expect(direct.error ?? direct.data).toBeTruthy();
     expect(ok(await intruder.client.from('items').select('id'))).toEqual([]);
 
+    // A wrong code joins nothing (null, so the attempt is counted rather than rolled back).
     const wrong = await intruder.client.rpc('join_household', { invite_code: 'ZZZZZZ' });
-    expect(wrong.error).toBeTruthy();
+    expect(wrong.error).toBeNull();
+    expect(wrong.data).toBeNull();
+    expect(ok(await intruder.client.from('items').select('id'))).toEqual([]);
+  });
+
+  it('guessing invite codes stops after 10 tries in an hour, even with the right one', async () => {
+    const mom = await createUser('mom');
+    const guesser = await createUser('guesser');
+    await household(mom);
+    const code = ok(await mom.client.rpc('create_invite'));
+    for (let i = 0; i < 10; i++) {
+      const miss = await guesser.client.rpc('join_household', {
+        invite_code: 'ZZZZZ' + ((i % 8) + 2),
+      });
+      expect(miss.data).toBeNull();
+    }
+    const blocked = await guesser.client.rpc('join_household', { invite_code: code });
+    expect(blocked.error?.code).toBe('PT429');
+  });
+
+  it('an item is written in the ink of a household member, on a list of that household', async () => {
+    const mom = await createUser('mom');
+    const kid = await createUser('kid');
+    const stranger = await createUser('stranger');
+    const home = await household(mom, kid);
+    const away = await household(stranger);
+    const list = await addList(mom, home);
+    const strangerList = await addList(stranger, away);
+
+    // Claiming someone outside the household wrote it: the writer becomes the caller.
+    const id = crypto.randomUUID();
+    ok(
+      await mom.client.from('items').insert({
+        id,
+        household_id: home,
+        list_id: list,
+        name: 'חלב',
+        quantity: 1,
+        unit: 'unit',
+        department: 'dairy',
+        added_by: stranger.id,
+      }),
+    );
+    const [row] = rows(await mom.client.from('items').select('added_by').eq('id', id));
+    expect(row?.added_by).toBe(mom.id);
+    // A household member is fine (an item copied back from the archive keeps its writer).
+    const copied = crypto.randomUUID();
+    ok(
+      await mom.client.from('items').insert({
+        id: copied,
+        household_id: home,
+        list_id: list,
+        name: 'לחם',
+        quantity: 1,
+        unit: 'unit',
+        department: 'bakery',
+        added_by: kid.id,
+      }),
+    );
+    const [kidRow] = rows(await mom.client.from('items').select('added_by').eq('id', copied));
+    expect(kidRow?.added_by).toBe(kid.id);
+
+    // Hanging an item on another household's list is refused.
+    const foreign = await mom.client.from('items').insert({
+      id: crypto.randomUUID(),
+      household_id: home,
+      list_id: strangerList,
+      name: 'x',
+      quantity: 1,
+      unit: 'unit',
+      department: 'other',
+    });
+    expect(foreign.error).toBeTruthy();
+  });
+
+  it('the AI quota needs a signed-in user', async () => {
+    const mom = await createUser('mom');
+    expect(ok(await mom.client.rpc('use_ai_quota'))).toBe(true);
+    const anon = createClient(LOCAL_URL, LOCAL_ANON_KEY);
+    const refused = await anon.rpc('use_ai_quota');
+    expect(refused.error ?? refused.data === false).toBeTruthy();
   });
 
   it('a household is left by RPC, after which its data is out of reach', async () => {

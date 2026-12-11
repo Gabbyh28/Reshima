@@ -27,8 +27,18 @@ export const AI_TIMEOUT_MS = 6000;
 export interface AiConfig {
   /** Full URL of the `parse-items` function. */
   endpoint: string;
-  /** Supabase anon key (public), sent as both `apikey` and bearer until stage 5 adds sessions. */
+  /** Supabase anon key (public), sent as `apikey`. */
   anonKey: string;
+}
+
+/** The signed-in user's access token: the function serves signed-in users only, within a quota. */
+export type AccessToken = () => Promise<string | undefined>;
+
+let signedInToken: AccessToken | undefined;
+
+/** Set by the Supabase services at start-up (lib/ai stays free of supabase-js). */
+export function setAiAccessToken(token: AccessToken | undefined): void {
+  signedInToken = token;
 }
 
 /** Reads the public Supabase settings; `undefined` until stage 5 fills in `.env`. */
@@ -47,6 +57,8 @@ export interface RefineOptions {
   fetchImpl?: typeof fetch;
   isOnline?: () => boolean;
   timeoutMs?: number;
+  /** Defaults to the token registered with setAiAccessToken. */
+  accessToken?: AccessToken;
 }
 
 export type RefineSource = 'local' | 'ai';
@@ -61,7 +73,12 @@ const browserOnline = () => typeof navigator === 'undefined' || navigator.onLine
 /** Whether `text` would be sent to the AI layer at all (used to show a "thinking" state). */
 export function shouldAskAi(local: ParseResult, options: RefineOptions = {}): boolean {
   const config = options.config ?? aiConfigFromEnv();
-  return local.needsReview && config !== undefined && (options.isOnline ?? browserOnline)();
+  return (
+    local.needsReview &&
+    config !== undefined &&
+    (options.accessToken ?? signedInToken) !== undefined &&
+    (options.isOnline ?? browserOnline)()
+  );
 }
 
 /**
@@ -79,6 +96,11 @@ export async function refineItems(
   const isOnline = options.isOnline ?? browserOnline;
   if (!local.needsReview || !config || !isOnline()) return fallback;
 
+  const getToken = options.accessToken ?? signedInToken;
+  const token = getToken ? await getToken().catch(() => undefined) : undefined;
+  // Not signed in: the function would refuse anyway.
+  if (!token) return fallback;
+
   const fetchImpl = options.fetchImpl ?? fetch;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? AI_TIMEOUT_MS);
@@ -88,7 +110,7 @@ export async function refineItems(
       headers: {
         'Content-Type': 'application/json',
         apikey: config.anonKey,
-        Authorization: `Bearer ${config.anonKey}`,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ text }),
       signal: controller.signal,

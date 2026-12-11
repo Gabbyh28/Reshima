@@ -1,5 +1,11 @@
 import { parseItems } from '../parser';
-import { aiConfigFromEnv, refineItems, shouldAskAi, type AiConfig } from './refine';
+import {
+  aiConfigFromEnv,
+  refineItems,
+  setAiAccessToken,
+  shouldAskAi,
+  type AiConfig,
+} from './refine';
 
 const config: AiConfig = {
   endpoint: 'https://example.test/functions/v1/parse-items',
@@ -27,6 +33,30 @@ describe('aiConfigFromEnv', () => {
 });
 
 describe('refineItems', () => {
+  // A signed-in user (the services register this at start-up).
+  beforeEach(() => setAiAccessToken(async () => 'user-token'));
+  afterEach(() => setAiAccessToken(undefined));
+
+  it("asks only for a signed-in user, with that user's token", async () => {
+    const fetchImpl = respond({ items: [{ name: 'חלב', quantity: 1, unit: 'unit' }] });
+    const local = doubtful('משהו');
+    await refineItems('משהו', local, { config, fetchImpl, isOnline: online });
+    expect(new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).get('Authorization')).toBe(
+      'Bearer user-token',
+    );
+
+    setAiAccessToken(undefined);
+    expect(shouldAskAi(local, { config, isOnline: online })).toBe(false);
+    const signedOut = respond({ items: [] });
+    const result = await refineItems('משהו', local, {
+      config,
+      fetchImpl: signedOut,
+      isOnline: online,
+    });
+    expect(result.source).toBe('local');
+    expect(signedOut).not.toHaveBeenCalled();
+  });
+
   it('does not call the network when the local parse is clear', async () => {
     const fetchImpl = respond({ items: [] });
     const local = parseItems('2 חלב');

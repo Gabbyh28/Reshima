@@ -4,6 +4,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import {
+  checkQuota,
   handleParseItems,
   ModelOutputSchema,
   SYSTEM_PROMPT,
@@ -43,6 +44,20 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
   if (req.method !== 'POST') {
     return Response.json({ error: 'method_not_allowed' }, { status: 405, headers: CORS_HEADERS });
+  }
+
+  // Signed-in users only, within an hourly quota (supabase/migrations/*_security.sql).
+  const quota = await checkQuota(
+    req.headers.get('Authorization'),
+    {
+      supabaseUrl: Deno.env.get('SUPABASE_URL') ?? '',
+      anonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+    },
+    fetch,
+  );
+  if (quota !== 'ok') {
+    const status = quota === 'quota' ? 429 : 401;
+    return Response.json({ error: quota }, { status, headers: CORS_HEADERS });
   }
 
   let body: unknown;

@@ -138,9 +138,14 @@ export function createAccountApi(supabase: Supabase) {
       const { data, error } = await supabase.rpc('join_household', { invite_code: code });
       if (error) {
         if (error.code === 'P0002') throw new AccountError('invalidCode');
+        // Too many wrong codes in an hour (the database counts them).
+        if (error.code === 'PT429') throw new AccountError('rateLimited');
         fail(error);
       }
-      return z.string().uuid().parse(data);
+      // A wrong or expired code joins nothing and returns null.
+      const household = z.string().uuid().nullable().parse(data);
+      if (!household) throw new AccountError('invalidCode');
+      return household;
     },
 
     async createInvite(): Promise<string> {

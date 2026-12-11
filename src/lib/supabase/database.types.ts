@@ -23,6 +23,22 @@ export type Database = {
   };
   public: {
     Tables: {
+      ai_calls: {
+        Row: {
+          called_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          called_at?: string;
+          user_id: string;
+        };
+        Update: {
+          called_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       applied_ops: {
         Row: {
           applied_at: string;
@@ -174,6 +190,22 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      join_attempts: {
+        Row: {
+          attempted_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempted_at?: string;
+          user_id: string;
+        };
+        Update: {
+          attempted_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
       };
       lists: {
         Row: {
@@ -363,6 +395,7 @@ export type Database = {
       join_household: { Args: { invite_code: string }; Returns: string };
       leave_household: { Args: Record<PropertyKey, never>; Returns: undefined };
       my_household: { Args: Record<PropertyKey, never>; Returns: string };
+      use_ai_quota: { Args: Record<PropertyKey, never>; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;

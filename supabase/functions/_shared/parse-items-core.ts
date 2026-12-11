@@ -98,3 +98,43 @@ export async function handleParseItems(body: unknown, callModel: CallModel): Pro
   if (!output.success) return { status: 502, body: { error: 'invalid_model_output' } };
   return { status: 200, body: { items: cleanItems(output.data) } };
 }
+
+export type QuotaResult = 'ok' | 'unauthorized' | 'quota';
+
+/** The part of fetch that checkQuota uses (this file is type-checked without DOM types). */
+export type QuotaFetch = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body: string },
+) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+
+/**
+ * Only signed-in users, at most 60 calls an hour each: asks the database (use_ai_quota) with the
+ * caller's own token. The anon key alone, which every visitor of the website has, is refused.
+ */
+export async function checkQuota(
+  authorization: string | null,
+  env: { supabaseUrl: string; anonKey: string },
+  fetchImpl: QuotaFetch,
+): Promise<QuotaResult> {
+  const token = /^Bearer\s+(\S+)$/i.exec(authorization ?? '')?.[1];
+  if (!token || token === env.anonKey) return 'unauthorized';
+  try {
+    const response = await fetchImpl(
+      `${env.supabaseUrl.replace(/\/+$/, '')}/rest/v1/rpc/use_ai_quota`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: env.anonKey,
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: '{}',
+      },
+    );
+    if (response.status === 401 || response.status === 403) return 'unauthorized';
+    if (!response.ok) return 'unauthorized';
+    return (await response.json()) === true ? 'ok' : 'quota';
+  } catch {
+    return 'unauthorized';
+  }
+}

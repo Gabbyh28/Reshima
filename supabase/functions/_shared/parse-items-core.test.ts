@@ -1,6 +1,8 @@
 import { DEPARTMENT_IDS } from '../../../src/lib/departments/departments';
 import { UNIT_IDS } from '../../../src/lib/types';
 import {
+  checkQuota,
+  type QuotaFetch,
   cleanItems,
   DEPARTMENTS,
   handleParseItems,
@@ -74,5 +76,37 @@ describe('parse-items core', () => {
       { ...milk, name: 'חלב 3%' },
       { ...milk, quantity: 1.33 },
     ]);
+  });
+});
+
+describe('checkQuota', () => {
+  const env = { supabaseUrl: 'https://x.supabase.co/', anonKey: 'anon' };
+  const answer = (body: unknown, status = 200) =>
+    vi
+      .fn<QuotaFetch>()
+      .mockResolvedValue({ ok: status < 400, status, json: () => Promise.resolve(body) });
+
+  it('refuses a missing token and the public anon key, without asking the database', async () => {
+    const fetchImpl = answer(true);
+    expect(await checkQuota(null, env, fetchImpl)).toBe('unauthorized');
+    expect(await checkQuota('Bearer anon', env, fetchImpl)).toBe('unauthorized');
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("asks use_ai_quota with the user's own token", async () => {
+    const fetchImpl = answer(true);
+    expect(await checkQuota('Bearer user-jwt', env, fetchImpl)).toBe('ok');
+    const [url, init] = fetchImpl.mock.calls[0] ?? [];
+    expect(url).toBe('https://x.supabase.co/rest/v1/rpc/use_ai_quota');
+    expect(init?.headers.Authorization).toBe('Bearer user-jwt');
+  });
+
+  it('reports a used-up quota, and treats a bad token or a failure as unauthorized', async () => {
+    expect(await checkQuota('Bearer u', env, answer(false))).toBe('quota');
+    expect(await checkQuota('Bearer u', env, answer({ message: 'JWT expired' }, 401))).toBe(
+      'unauthorized',
+    );
+    const broken = vi.fn<QuotaFetch>().mockRejectedValue(new Error('down'));
+    expect(await checkQuota('Bearer u', env, broken)).toBe('unauthorized');
   });
 });

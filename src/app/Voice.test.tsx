@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { setAiAccessToken } from '../lib/ai/refine';
 import { db } from '../lib/db/db';
 import { parseItems } from '../lib/parser';
 import { resetDb } from '../test/db';
@@ -17,6 +18,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  setAiAccessToken(undefined);
   delete (window as SpeechWindow).SpeechRecognition;
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -125,6 +127,8 @@ describe('the AI layer', () => {
   const vague = 'משהו מאוד ארוך שאין לי מושג מה הוא';
 
   it('asks the Edge Function only for unclear text, and shows its answer to confirm', async () => {
+    // A signed-in user (the Supabase services register this).
+    setAiAccessToken(async () => 'user-token');
     expect(parseItems(vague).needsReview).toBe(true);
     vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
     vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'public-anon-key');
@@ -151,6 +155,7 @@ describe('the AI layer', () => {
   });
 
   it('keeps the local result when the Edge Function fails', async () => {
+    setAiAccessToken(async () => 'user-token');
     vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
     vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'public-anon-key');
     vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('offline')));

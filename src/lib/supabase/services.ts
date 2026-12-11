@@ -1,3 +1,4 @@
+import { setAiAccessToken } from '../ai/refine';
 import type { RealtimeSource, Remote } from '../sync/remote';
 import { createAccountApi, type AccountApi } from './account';
 import { getSupabase } from './client';
@@ -22,6 +23,7 @@ export interface Services {
 export function createServices(): Services | null {
   const supabase = getSupabase();
   if (!supabase) return null;
+  setAiAccessToken(async () => (await supabase.auth.getSession()).data.session?.access_token);
   return {
     account: createAccountApi(supabase),
     remote: createSupabaseRemote(supabase),
