@@ -158,6 +158,32 @@ export const he = {
   shareCopy: 'העתקה',
   shareCopied: 'הרשימה הועתקה',
   shareEmpty: 'אין מה לשלוח: כל מה שברשימה כבר נקנה.',
+  recapMenu: 'סיכום השנה ✨',
+  recapTitle: 'סיכום השנה',
+  recapEmpty:
+    'עוד אין מה לסכם. הסיכום נבנה מהקניות שמסיימים ב„סיום קנייה”, ככה כל קנייה נשמרת בארכיון ונספרת כאן.',
+  recapYearsLabel: 'שנה',
+  recapHeroTitle: (year: number) => `${year} ברשימה`,
+  recapTrips: (n: number) => (n === 1 ? 'קנייה אחת' : `${n} קניות`),
+  recapItems: (n: number) => (n === 1 ? 'מוצר אחד בעגלה' : `${n} מוצרים בעגלה`),
+  recapDistinct: (n: number) => (n === 1 ? 'מוצר אחד שונה' : `${n} מוצרים שונים`),
+  recapTopTitle: 'המוצר של השנה',
+  recapTopCount: (n: number) => (n === 1 ? 'נקנה בקנייה אחת' : `נקנה ב-${n} קניות`),
+  recapRunnersUp: 'ואחריו:',
+  recapDayTitle: 'יום הקניות שלכם',
+  recapDayCount: (n: number) => (n === 1 ? 'קנייה אחת' : `${n} קניות`),
+  recapBusiestMonth: (month: string, n: number) => `החודש העמוס: ${month} (${n} קניות)`,
+  recapPeopleTitle: 'אלופי המשפחה',
+  recapTopShopper: (name: string, n: number) => `הכי הרבה קניות: ${name} (${n})`,
+  recapTopWriter: (name: string, n: number) => `הכי הרבה כתיבה ברשימה: ${name} (${n})`,
+  recapDepartmentTitle: 'המחלקה האהובה',
+  recapDepartmentCount: (n: number) => `${n} מוצרים מכאן נכנסו לעגלה`,
+  recapElusiveTitle: 'הכי חמקמק',
+  recapElusive: (n: number) => `היה חסר בסופר ${n} פעמים`,
+  recapProduceTitle: 'ירקות ופירות במשקל',
+  recapProduce: (kg: string) => `${kg} ק"ג`,
+  recapShare: 'שליחת הסיכום בוואטסאפ',
+  recapShareHeading: (year: number) => `✨ *סיכום ${year} ברשימה* ✨`,
   printTitle: 'הדפסת רשימה',
   printHint: 'דף לבן וחסכוני בדיו, עם משבצת לסימון ליד כל מוצר.',
   printLists: 'אילו רשימות להדפיס?',
@@ -263,10 +289,24 @@ export const he = {
       : `שימו לב: ${pending} שינויים עוד לא נשלחו (אין רשת), והם יאבדו.`,
   syncOffline: (pending: number) =>
     pending === 0
-      ? 'אין רשת'
+      ? 'אין רשת · הכול שמור בטלפון'
       : pending === 1
-        ? 'אין רשת · שינוי אחד ממתין'
-        : `אין רשת · ${pending} שינויים ממתינים`,
+        ? 'אין רשת · שינוי אחד יישלח כשתחזור'
+        : `אין רשת · ${pending} שינויים יישלחו כשתחזור`,
+  offlineTitle: 'אין רשת כרגע, וזה בסדר',
+  offlineKeepGoing: 'אפשר להמשיך כרגיל: להוסיף, לסמן מה נקנה ולמחוק.',
+  offlineSaved:
+    'כל שינוי נשמר בטלפון, ונשלח לשאר המשפחה ברגע שהרשת חוזרת. שום דבר לא הולך לאיבוד, וגם לא נכפל.',
+  offlinePending: (pending: number) =>
+    pending === 0
+      ? 'כרגע אין שינויים שמחכים לשליחה.'
+      : pending === 1
+        ? 'שינוי אחד מחכה לשליחה.'
+        : `${pending} שינויים מחכים לשליחה.`,
+  offlineOthers: 'מה שאחרים במשפחה משנים עכשיו יופיע אצלך כשהרשת תחזור.',
+  offlineOk: 'הבנתי',
+  syncBack: (sent: number) =>
+    sent === 1 ? 'הרשת חזרה ✓ השינוי נשלח למשפחה' : `הרשת חזרה ✓ ${sent} שינויים נשלחו למשפחה`,
   syncing: 'מסנכרן…',
   accountErrors: {
     offline: 'אין חיבור לרשת. נסו שוב כשתהיה רשת.',

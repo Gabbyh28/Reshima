@@ -92,11 +92,18 @@ test('a family shares one note: invite, live updates, offline changes and concur
   await dad.getByRole('button', { name: 'הוספה' }).click();
   await expect(dad.getByText(/אין רשת/)).toBeVisible();
   await expect(row(mom, 'לחם')).toHaveCount(0);
+  // The calm chip explains: everything is kept on the phone and goes out later.
+  await dad.getByRole('button', { name: /אין רשת/ }).click();
+  const offline = dad.getByRole('dialog', { name: 'אין רשת כרגע, וזה בסדר' });
+  await expect(offline).toContainText(/מחכ(ים|ה) לשליחה/);
+  await dad.screenshot({ path: testInfo.outputPath('dad-offline.png') });
+  await offline.getByRole('button', { name: 'הבנתי' }).click();
 
   await dad.context().setOffline(false);
   await dad.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(row(mom, 'לחם')).toBeVisible({ timeout: 20_000 });
   await expect(row(mom, 'חלב')).toHaveAttribute('data-status', 'bought');
+  await expect(dad.getByText(/הרשת חזרה ✓/)).toBeVisible();
 
   // Both add one more bread at the same moment: both taps count.
   await dad.locator('li', { hasText: 'לחם' }).first().waitFor();

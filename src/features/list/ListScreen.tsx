@@ -17,6 +17,9 @@ import { ListHeader } from './ListHeader';
 import { MenuSheet } from './MenuSheet';
 import { PrintSheet } from '../print/PrintSheet';
 import { ShareListSheet } from '../share/ShareListSheet';
+import { RecapSheet } from '../recap/RecapSheet';
+import { OfflineSheet } from './OfflineSheet';
+import { useBackOnlineNotice } from './useBackOnlineNotice';
 import { NewListSheet } from './NewListSheet';
 import { useItemActions } from './useItemActions';
 import { useListItems, useMembers, useProductMemory } from './useListData';
@@ -75,6 +78,7 @@ export function ListScreen({
     .map((id) => members.get(id)?.name ?? he.someone);
   const syncStatus = useSyncState((s) => s.status);
   const pending = useSyncState((s) => s.pending);
+  useBackOnlineNotice(synced);
   const syncNote = synced && syncStatus === 'offline' ? he.syncOffline(pending) : undefined;
   const groups = useMemo(
     () => (items ? groupByDepartment(items, settings.departmentOrder) : []),
@@ -117,6 +121,7 @@ export function ListScreen({
             members={[...members.values()]}
             {...(synced ? { onOpenFamily: () => openSheet({ kind: 'family' }) } : {})}
             syncNote={syncNote}
+            onOpenSyncNote={() => openSheet({ kind: 'offline' })}
             shopping={shopping}
             onStartShopping={() => void setSetting('shoppingListId', activeList.id)}
             onFinishShopping={() => openSheet({ kind: 'finish' })}
@@ -169,6 +174,8 @@ export function ListScreen({
         members={members}
         onAdded={revealDepartments}
       />
+      <RecapSheet members={members} />
+      <OfflineSheet />
       <ShareListSheet
         listName={activeList.name}
         items={items ?? []}

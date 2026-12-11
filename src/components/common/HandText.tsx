@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import styles from './HandText.module.css';
 
-const NUMBER = /(\d+(?:[.,]\d+)?)/;
+const NUMBER = /(\d+(?:[.,]\d+)?[¼½¾]?|[¼½¾])/;
 
 /**
  * Handwritten text whose numbers are written in the readable number font: in the handwriting

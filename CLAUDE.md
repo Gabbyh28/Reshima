@@ -41,7 +41,9 @@ src/
     common/         Sheet (native <dialog>), Snackbar, HandText (digits in the number font)
   features/         screens + their hooks
     list/           ListScreen, ListHeader (tabs), Composer (live parse preview), ItemEditor,
-                    DepartmentOrderSheet (lazy), NewListSheet, MenuSheet, EmptyNote, useListData, useItemActions
+                    DepartmentOrderSheet (lazy), NewListSheet, MenuSheet, EmptyNote, useListData, useItemActions,
+                    OfflineSheet + useBackOnlineNotice (the calm "no network" chip, "הרשת חזרה ✓")
+    recap/          RecapSheet ("סיכום השנה": cards from the archive, year switch, share to WhatsApp)
     share/          ShareListSheet (the list as a WhatsApp message: wa.me, system share, copy)
     print/          PrintSheet (choose lists), PrintView (portal outside #root, shown only in @media print)
     staples/        StaplesSheet (add every starred product missing from the list)
@@ -63,6 +65,7 @@ src/
                     deepLinks (sign-in returns to /auth/app: App Link, else a web hand-off page with an intent:// link), backButton, share, print,
                     wakeLock, appearance (theme vars + status bar), motion (reduced motion)
     theme/          themes (all colors, per theme), contrast (WCAG), text sizes
+    recap/          yearRecap (pure: a year of trips → top products, weekday, month, people, elusive)
     suggest/        pure: purchases (record/undo/merge), autocomplete (frecency), due (median interval ×1.3),
                     staples
     ai/             refine.ts: the AI second opinion (Edge Function call, zod validation, timeout, local fallback)

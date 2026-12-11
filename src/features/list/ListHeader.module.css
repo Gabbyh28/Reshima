@@ -119,11 +119,34 @@
   background: var(--ink);
 }
 
+.syncNoteRow {
+  margin-block-start: 0.35rem;
+}
+
+/* Calm, not alarming: the work is safe on the phone and goes out when the network is back. */
 .syncNote {
-  margin: 0.25rem 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: var(--tap);
+  padding: 0.25rem 0.85rem;
+  border: 1px dashed var(--hairline);
+  border-radius: 999px;
+  background: var(--tint-accent);
   font-family: var(--font-ui);
-  font-size: 0.85rem;
-  color: var(--ink-red);
+  font-size: 0.9rem;
+  color: var(--ink-heading);
+  cursor: pointer;
+}
+
+.syncNote svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .familyButton {

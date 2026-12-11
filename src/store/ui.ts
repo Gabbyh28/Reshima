@@ -16,6 +16,8 @@ type Sheet =
   | { kind: 'menu' }
   | { kind: 'print' }
   | { kind: 'share' }
+  | { kind: 'recap' }
+  | { kind: 'offline' }
   | { kind: 'staples' }
   | { kind: 'finish' }
   | { kind: 'archive' }

@@ -1,0 +1,18 @@
+.offline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.offline p {
+  margin: 0;
+}
+
+.pending {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--ink-muted);
+}

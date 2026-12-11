@@ -18,6 +18,8 @@ interface ListHeaderProps {
   onOpenFamily?: () => void;
   /** Shown under the date when changes are waiting for the network. */
   syncNote?: string | undefined;
+  /** Opens the explanation of working without a network. */
+  onOpenSyncNote?: () => void;
   /** "I'm at the store" on this phone. */
   shopping: boolean;
   onStartShopping: () => void;
@@ -45,6 +47,7 @@ export function ListHeader({
   members,
   onOpenFamily,
   syncNote,
+  onOpenSyncNote,
   shopping,
   onStartShopping,
   onFinishShopping,
@@ -137,9 +140,15 @@ export function ListHeader({
       )}
 
       {syncNote && (
-        <p className={styles.syncNote} role="status">
-          {syncNote}
-        </p>
+        <div role="status" className={styles.syncNoteRow}>
+          <button type="button" className={styles.syncNote} onClick={onOpenSyncNote}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18Z" />
+              <path d="M4 4 20 20" />
+            </svg>
+            {syncNote}
+          </button>
+        </div>
       )}
 
       {onOpenFamily ? (
